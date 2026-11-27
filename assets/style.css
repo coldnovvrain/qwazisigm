@@ -1,0 +1,203 @@
+:root{
+  --bg:#fff6f9;
+  --bg-2:#ffeef4;
+  --card:#ffffff;
+  --ink:#4a3b41;
+  --muted:#8c7a81;
+  --pink:#ff8fb1;
+  --pink-dark:#d95f84;
+  --pink-soft:#ffd9e4;
+  --pink-mist:#ffe3ec;
+  --line:#ffc9d8;
+  --shadow:4px 4px 0 var(--pink-soft);
+}
+
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  background:
+    radial-gradient(circle at 12% 8%, #ffe9f0 0, transparent 38%),
+    radial-gradient(circle at 88% 0%, #ffe0ea 0, transparent 32%),
+    var(--bg);
+  color:var(--ink);
+  font:16px/1.65 "Segoe UI", Roboto, Arial, sans-serif;
+  min-height:100vh;
+}
+
+a{color:var(--pink-dark);text-decoration:none}
+a:hover{text-decoration:underline}
+
+.wrap{max-width:1040px;margin:0 auto;padding:28px 22px 150px}
+
+/* --- шапка --- */
+.top{
+  display:flex;align-items:center;gap:18px;
+  background:var(--card);border:3px solid var(--pink-soft);border-radius:20px;
+  padding:18px 22px;box-shadow:var(--shadow);
+  margin-bottom:26px;
+}
+.top .cat{width:64px;height:64px;image-rendering:pixelated;flex:0 0 auto}
+.top h1{
+  margin:0;font-size:28px;letter-spacing:.06em;text-transform:lowercase;
+  font-family:"Courier New",monospace;color:var(--pink-dark);
+}
+.top p{margin:2px 0 0;color:var(--muted);font-size:14px}
+.top .badge{
+  margin-left:auto;font-family:"Courier New",monospace;font-size:12px;
+  background:var(--pink-mist);border:2px solid var(--pink-soft);
+  padding:6px 10px;border-radius:10px;color:var(--pink-dark);white-space:nowrap;
+}
+
+/* --- блоки --- */
+.hero{
+  background:var(--card);border:3px solid var(--pink-soft);border-radius:20px;
+  padding:26px 26px 22px;box-shadow:var(--shadow);margin-bottom:26px;
+}
+.hero h2{margin:0 0 8px;font-size:22px}
+.hero p{margin:8px 0;color:var(--ink)}
+.hero .hint{color:var(--muted);font-size:14px}
+
+.modules{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;margin-bottom:26px}
+@media (max-width:560px){.modules{grid-template-columns:1fr}}
+
+.mod{
+  display:flex;flex-direction:column;gap:10px;
+  background:var(--card);border:3px solid var(--pink-soft);border-radius:18px;
+  padding:20px;box-shadow:var(--shadow);transition:transform .12s ease;
+}
+.mod:hover{transform:translate(-2px,-2px)}
+.mod .icon{font-size:28px;line-height:1}
+.mod h3{margin:0;font-size:19px}
+.mod p{margin:0;color:var(--muted);font-size:14px;flex:1}
+.mod .links{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.mod .go{
+  align-self:flex-start;font-family:"Courier New",monospace;font-size:13px;
+  background:var(--pink);color:#fff;border-radius:10px;padding:7px 12px;
+  border:2px solid var(--pink-dark);
+}
+.mod .go:hover{background:var(--pink-dark);text-decoration:none}
+.mod .go.ghost{background:#fff;color:var(--pink-dark)}
+.mod .go.ghost:hover{background:var(--pink-mist);text-decoration:none}
+
+/* прогресс */
+.bar{height:12px;background:var(--pink-mist);border-radius:8px;overflow:hidden;border:2px solid var(--pink-soft)}
+.bar > i{display:block;height:100%;background:repeating-linear-gradient(90deg,var(--pink) 0 8px,var(--pink-dark) 8px 12px);width:0}
+.pct{font-size:13px;color:var(--muted);font-family:"Courier New",monospace}
+
+/* --- страница модуля --- */
+.crumbs{font-size:14px;color:var(--muted);margin-bottom:12px}
+.crumbs a{color:var(--pink-dark)}
+
+.section{
+  background:var(--card);border:3px solid var(--pink-soft);border-radius:18px;
+  padding:22px 24px;box-shadow:var(--shadow);margin-bottom:18px;
+}
+.section h2{margin:0 0 12px;font-size:20px}
+.section h3{margin:18px 0 6px;font-size:16px;color:var(--pink-dark)}
+.section p{margin:8px 0}
+.section ul{margin:8px 0 8px 20px;padding:0}
+.section li{margin:5px 0}
+
+.note{
+  border-left:4px solid var(--pink);background:var(--bg-2);
+  padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0;font-size:15px;
+}
+.note b{color:var(--pink-dark)}
+
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:15px}
+th,td{border:2px solid var(--pink-soft);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--bg-2)}
+
+code{
+  font-family:Consolas,"Courier New",monospace;font-size:14px;
+  background:var(--pink-mist);padding:1px 5px;border-radius:5px;
+}
+pre{
+  background:#fff0f5;border:2px solid var(--pink-soft);border-radius:10px;
+  padding:12px 14px;overflow-x:auto;
+}
+pre code{background:none;padding:0}
+
+/* чек-лист */
+.check{
+  display:flex;gap:10px;align-items:flex-start;
+  padding:9px 10px;border-radius:10px;cursor:pointer;
+}
+.check:hover{background:var(--bg-2)}
+.check input{
+  appearance:none;width:20px;height:20px;flex:0 0 auto;margin-top:2px;cursor:pointer;
+  border:2px solid var(--pink);border-radius:6px;background:#fff;
+  display:grid;place-items:center;
+}
+.check input:checked{background:var(--pink);border-color:var(--pink-dark)}
+.check input:checked::after{content:"♥";color:#fff;font-size:12px;line-height:1}
+.check span{font-size:15px}
+.check input:checked + span{color:var(--muted);text-decoration:line-through}
+
+footer{
+  text-align:center;color:var(--muted);font-size:13px;margin-top:34px;
+  font-family:"Courier New",monospace;
+}
+footer a{color:var(--pink-dark)}
+
+/* --- мотивация --- */
+.quotes{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin-bottom:26px}
+@media (max-width:760px){.quotes{grid-template-columns:1fr}}
+
+.quote{
+  display:flex;flex-direction:column;gap:10px;margin:0;
+  background:var(--card);border:3px solid var(--pink-soft);border-radius:18px;
+  padding:20px 22px;box-shadow:var(--shadow);
+}
+.quote blockquote{margin:0;font-size:17px;line-height:1.55}
+.quote .who{
+  font-family:"Courier New",monospace;font-size:12px;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--pink-dark);
+}
+.quote .why{margin:0;font-size:14px;color:var(--muted);flex:1}
+
+/* --- Шикамару --- */
+.shikamaru{
+  position:fixed;right:18px;bottom:14px;z-index:50;
+  display:flex;align-items:flex-end;gap:8px;
+  max-width:min(380px,calc(100vw - 20px));pointer-events:none;
+}
+.shikamaru img{
+  width:150px;height:auto;image-rendering:pixelated;pointer-events:auto;cursor:pointer;
+  filter:drop-shadow(3px 3px 0 var(--pink-soft));
+  animation:shika-breathe 3.4s ease-in-out infinite;
+}
+.shikamaru .bubble{
+  pointer-events:auto;position:relative;margin-bottom:38px;max-width:215px;
+  background:#fff;border:3px solid var(--pink-soft);border-radius:14px;
+  padding:9px 12px;font-size:13px;line-height:1.45;box-shadow:var(--shadow);
+}
+.shikamaru .bubble::after{
+  content:"";position:absolute;right:-11px;bottom:12px;
+  border:6px solid transparent;border-left-color:var(--pink-soft);
+}
+.shikamaru .bubble b{color:var(--pink-dark)}
+.shikamaru .bubble.pop{animation:shika-pop .25s ease}
+
+@keyframes shika-breathe{
+  0%,100%{transform:translateY(0)}
+  50%{transform:translateY(-2px)}
+}
+@keyframes shika-pop{
+  0%{transform:scale(.96)}
+  100%{transform:scale(1)}
+}
+
+@media (max-width:640px){
+  .wrap{padding:18px 14px 150px}
+  .top{flex-wrap:wrap;gap:12px;padding:14px 16px}
+  .top .cat{width:48px;height:48px}
+  .top h1{font-size:22px}
+  .top .badge{margin-left:0}
+  .section{padding:18px 16px}
+  .hero{padding:20px 18px}
+  .shikamaru{right:8px;bottom:8px;gap:4px}
+  .shikamaru img{width:104px}
+  .shikamaru .bubble{max-width:150px;font-size:12px;margin-bottom:28px;padding:7px 9px}
+}

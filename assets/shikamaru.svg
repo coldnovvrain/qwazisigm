@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 30" width="176" height="120" shape-rendering="crispEdges">
+  <!-- тень на земле -->
+  <rect x="8" y="27" width="30" height="1" fill="#f3d7e2"/>
+  <rect x="4" y="28" width="38" height="2" fill="#f7e3eb"/>
+
+  <!-- хвост-ананас -->
+  <rect x="14" y="2" width="2" height="4" fill="#2f2a2e"/>
+  <rect x="16" y="1" width="2" height="5" fill="#2f2a2e"/>
+  <rect x="18" y="0" width="2" height="4" fill="#3b3438"/>
+  <rect x="20" y="2" width="2" height="3" fill="#2f2a2e"/>
+  <rect x="15" y="6" width="5" height="2" fill="#2f2a2e"/>
+
+  <!-- волосы -->
+  <rect x="5" y="5" width="2" height="3" fill="#2f2a2e"/>
+  <rect x="8" y="4" width="3" height="4" fill="#2f2a2e"/>
+  <rect x="12" y="5" width="3" height="3" fill="#2f2a2e"/>
+  <rect x="5" y="7" width="12" height="3" fill="#2f2a2e"/>
+  <rect x="4" y="8" width="2" height="8" fill="#2f2a2e"/>
+
+  <!-- лицо -->
+  <rect x="6" y="10" width="11" height="7" fill="#f0c39a"/>
+  <rect x="15" y="12" width="2" height="4" fill="#f0c39a"/>
+  <rect x="7" y="16" width="9" height="1" fill="#d9a578"/>
+
+  <!-- повязка -->
+  <rect x="5" y="10" width="12" height="2" fill="#3c4f78"/>
+  <rect x="8" y="10" width="6" height="2" fill="#c7ced6"/>
+  <rect x="8" y="10" width="1" height="1" fill="#8b95a1"/>
+  <rect x="13" y="11" width="1" height="1" fill="#8b95a1"/>
+  <rect x="10" y="10" width="1" height="1" fill="#3c4f78"/>
+  <rect x="11" y="11" width="1" height="1" fill="#3c4f78"/>
+  <rect x="12" y="10" width="1" height="1" fill="#3c4f78"/>
+
+  <!-- ленивые глаза и рот -->
+  <rect x="7" y="13" width="3" height="1" fill="#3b3438"/>
+  <rect x="12" y="13" width="3" height="1" fill="#3b3438"/>
+  <rect x="8" y="14" width="1" height="1" fill="#3b3438"/>
+  <rect x="13" y="14" width="1" height="1" fill="#3b3438"/>
+  <rect x="10" y="15" width="1" height="1" fill="#d9a578"/>
+  <rect x="9" y="16" width="3" height="1" fill="#b07b5f"/>
+
+  <!-- рука за головой -->
+  <rect x="3" y="15" width="4" height="4" fill="#f0c39a"/>
+  <rect x="3" y="15" width="1" height="1" fill="#d9a578"/>
+  <rect x="7" y="17" width="10" height="3" fill="#f0c39a"/>
+  <rect x="7" y="19" width="10" height="1" fill="#d9a578"/>
+
+  <!-- шея и жилет -->
+  <rect x="16" y="14" width="2" height="3" fill="#d9a578"/>
+  <rect x="17" y="11" width="13" height="10" fill="#7c8a63"/>
+  <rect x="17" y="11" width="5" height="2" fill="#5f6b4c"/>
+  <rect x="21" y="13" width="4" height="6" fill="#d7dde0"/>
+  <rect x="20" y="12" width="1" height="8" fill="#5f6b4c"/>
+  <rect x="25" y="12" width="1" height="8" fill="#5f6b4c"/>
+  <rect x="17" y="19" width="13" height="2" fill="#5f6b4c"/>
+  <rect x="28" y="13" width="2" height="6" fill="#6b7755"/>
+  <rect x="26" y="16" width="2" height="2" fill="#6b7755"/>
+
+  <!-- сетка под жилетом -->
+  <rect x="22" y="14" width="1" height="1" fill="#9aa4aa"/>
+  <rect x="24" y="15" width="1" height="1" fill="#9aa4aa"/>
+  <rect x="22" y="17" width="1" height="1" fill="#9aa4aa"/>
+  <rect x="24" y="18" width="1" height="1" fill="#9aa4aa"/>
+
+  <!-- рука на животе -->
+  <rect x="23" y="17" width="7" height="2" fill="#f0c39a"/>
+  <rect x="29" y="16" width="3" height="3" fill="#f0c39a"/>
+  <rect x="23" y="18" width="7" height="1" fill="#d9a578"/>
+
+  <!-- бёдра и ноги -->
+  <rect x="29" y="15" width="4" height="8" fill="#3d4454"/>
+
+  <!-- дальняя нога -->
+  <rect x="32" y="14" width="8" height="5" fill="#3d4454"/>
+  <rect x="33" y="15" width="4" height="1" fill="#4a5164"/>
+  <rect x="39" y="15" width="2" height="3" fill="#3d4454"/>
+  <rect x="40" y="16" width="3" height="2" fill="#8a6a4f"/>
+  <rect x="40" y="18" width="3" height="1" fill="#5d4734"/>
+  <rect x="41" y="16" width="1" height="1" fill="#6f543d"/>
+
+  <!-- ближняя нога -->
+  <rect x="31" y="20" width="7" height="4" fill="#2f3542"/>
+  <rect x="32" y="20" width="4" height="1" fill="#414a5e"/>
+  <rect x="37" y="21" width="2" height="3" fill="#2f3542"/>
+  <rect x="38" y="23" width="4" height="2" fill="#8a6a4f"/>
+  <rect x="38" y="25" width="4" height="1" fill="#5d4734"/>
+  <rect x="39" y="23" width="1" height="1" fill="#6f543d"/>
+
+  <!-- складки -->
+  <rect x="18" y="15" width="1" height="2" fill="#8f9c74"/>
+  <rect x="27" y="15" width="1" height="2" fill="#5f6b4c"/>
+</svg>

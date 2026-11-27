@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Тесты: Программирование — qwazisigm</title>
+<link rel="icon" href="../assets/cat.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-module="programming">
+<div class="wrap">
+
+  <div class="top">
+    <img class="cat" src="../assets/cat.svg" alt="pixel cat">
+    <div>
+      <h1>тесты: программирование</h1>
+      <p>18 вопросов для самопроверки · сначала лекция</p>
+    </div>
+    <div class="badge">18 вопросов</div>
+  </div>
+
+  <div class="crumbs"><a href="../index.html">← на главную</a> · <a href="programming-lecture.html">лекция →</a> · <a href="motivation.html">мотивация</a></div>
+
+  <div class="section">
+    <h2>Прогресс</h2>
+    <span class="pct" id="progress-text">0 из 0 отмечено</span>
+    <div class="bar"><i id="progress-bar"></i></div>
+    <div class="note"><b>Как пользоваться:</b> сначала прочитай <a href="programming-lecture.html">лекцию</a>,
+    потом отмечай только то, что можешь объяснить без подсказки. Галочка без понимания — просто галочка.</div>
+  </div>
+
+  <div class="section">
+    <h2>1. C и память</h2>
+    <p>C — язык без «нянек»: память выделяешь сам, выход за границы массива никто не проверяет.
+    Отсюда большинство сложных ошибок в прошивках.</p>
+
+    <table>
+      <tr><th>Область</th><th>Где живёт</th><th>Когда освобождается</th></tr>
+      <tr><td>Стек</td><td>RAM</td><td>при выходе из функции</td></tr>
+      <tr><td>Куча</td><td>RAM</td><td>вручную, `free()`</td></tr>
+      <tr><td>Статические данные</td><td>RAM/Flash</td><td>никогда</td></tr>
+    </table>
+
+    <label class="check"><input type="checkbox" class="check-box" data-id="p1"><span>Типы данных и размеры: `int`, `uint8_t`, `size_t`</span></label>
+    <label class="check"><input type="checkbox" class="check-box" data-id="p2"><span>Стек против кучи: где ломается и как заметить</span></label>
+    <label class="check"><input type="checkbox" class="check-box" data-id="p3"><span>`const`, `static`, `volatile` — зачем каждый</span></label>
+    <label class="check"><input type="checkbox" class="check-box" data-id="p4"><span>Выход за границы массива и почему это опасно</span></label>
+  </div>
+
+  <div class="section">
+    <h2>2. Указатели и структуры</h2>
+    <p>Указатель — адрес ячейки памяти. С его помощью передают большие структуры без копирования
+    и связывают данные между собой.</p>
+
+    <label class="check"><input type="checkbox" class="check-box" data-id="p5"><span>Указатель, адрес, разыменование: база</span></label>
+    <label class="check"><input type="checkbox" class="check-box" data-id="p6"><span>Массив и указатель: в чём разница на практике</span></label>
+    <label class="check"><input type="checkbox" class="check-box" data-id="p7"><span>Структуры, выравнивание и передача по указателю</span></label>
+  </div>
+
+  <div class="section">
+    <h2>3. Алгоритмы</h2>
+    <p>Для встраиваемых задач важнее не «сложные» алгоритмы, а предсказуемость: фиксированное время,
+    отсутствие выделения памяти, отсутствие блокировок.</p>
+
+    <label class="check"><input type="checkbox" class="check-box" data-id="p8"><span>Кольцевой буфер: зачем и как работает</span></label>
+    <label class="check"><input type="checkbox" class="check-box" data-id="p9"><span>Фильтры: скользящее среднее, экспоненциальный</span></label>
+    <label class="check"><input type="checkbox" class="check-box" data-id="p10"><span>Сложность O(n): почему «в лоб» иногда нельзя</span></label>
+  </div>
+
+  <div class="section">
+    <h2>4. Git</h2>
+    <p>Git хранит историю изменений и позволяет безопасно экспериментировать.</p>
+
+    <label class="check"><input type="checkbox" class="check-box" data-id="p11"><span>Коммит, ветка, слияние: минимальный рабочий набор</span></label>
+    <label class="check"><input type="checkbox" class="check-box" data-id="p12"><span>Worktree: несколько рабочих копий одного репозитория</span></label>
+    <label class="check"><input type="checkbox" class="check-box" data-id="p13"><span>Что писать в `.gitignore` и почему сборку не коммитят</span></label>
+  </div>
+
+  <div class="section">
+    <h2>5. Тесты</h2>
+    <p>Тест — это код, который проверяет другой код. Хороший тест падает, когда поведение сломано,
+    и проходит, когда всё правильно.</p>
+
+    <label class="check"><input type="checkbox" class="check-box" data-id="p14"><span>Чем unit-тест отличается от приёмочного</span></label>
+    <label class="check"><input type="checkbox" class="check-box" data-id="p15"><span>Почему тест, который всегда проходит, бесполезен</span></label>
+    <label class="check"><input type="checkbox" class="check-box" data-id="p16"><span>Host-тесты: проверка прошивочного кода на компьютере</span></label>
+  </div>
+
+  <div class="section">
+    <h2>6. Сборка</h2>
+    <p>Сборка превращает текст в программу. Ошибки бывают на каждом шаге: препроцессор, компиляция,
+    компоновка.</p>
+
+    <label class="check"><input type="checkbox" class="check-box" data-id="p17"><span>Этапы сборки и типичные ошибки на каждом</span></label>
+    <label class="check"><input type="checkbox" class="check-box" data-id="p18"><span>Предупреждения компилятора: почему `-Werror` полезен</span></label>
+  </div>
+
+  <div class="section">
+    <h2>Словарь</h2>
+    <table>
+      <tr><th>Слово</th><th>Простыми словами</th></tr>
+      <tr><td>Компилятор</td><td>переводит текст в машинные команды</td></tr>
+      <tr><td>Линкер</td><td>собирает части программы в один файл</td></tr>
+      <tr><td>Указатель</td><td>адрес ячейки памяти</td></tr>
+      <tr><td>Репозиторий</td><td>папка под контролем Git</td></tr>
+      <tr><td>Коммит</td><td>сохранение в истории</td></tr>
+      <tr><td>Unit-тест</td><td>проверка отдельной функции</td></tr>
+    </table>
+  </div>
+
+  <footer>qwazisigm · тесты программирование · <a href="programming-lecture.html">лекция</a></footer>
+</div>
+<script src="../assets/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>qwazisigm — учебный уголок</title>
+<link rel="icon" href="assets/cat.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="wrap">
+
+  <div class="top">
+    <img class="cat" src="assets/cat.svg" alt="pixel cat">
+    <div>
+      <h1>qwazisigm</h1>
+      <p>учебный уголок · эмбеддед, ии, программирование</p>
+    </div>
+    <div class="badge">версия 0.1</div>
+  </div>
+
+  <div class="hero">
+    <h2>Привет, это мой личный конспект</h2>
+    <p>Здесь лежат материалы, которые нужны по работе: сначала база по встраиваемым системам,
+    затем то, что касается ИИ и агентов, плюс общая база по программированию.</p>
+    <p class="hint">Лекции и тесты теперь отдельно: сначала читаешь лекцию, потом отмечаешь тесты.
+    Прогресс сохраняется в браузере и никуда не отправляется.</p>
+  </div>
+
+  <div class="modules">
+
+    <div class="mod" data-progress-for="embedded" data-progress-total="24">
+      <div class="icon">🔌</div>
+      <h3>Embedded</h3>
+      <p>Микроконтроллеры, память, периферия, прерывания, RTOS, сборка и отладка.</p>
+      <span class="pct">0% пройдено</span>
+      <div class="bar"><i></i></div>
+      <div class="links">
+        <a class="go" href="modules/embedded-lecture.html">лекция →</a>
+        <a class="go ghost" href="modules/embedded.html">тесты →</a>
+      </div>
+    </div>
+
+    <div class="mod" data-progress-for="ai" data-progress-total="21">
+      <div class="icon">🧠</div>
+      <h3>ИИ и агенты</h3>
+      <p>Модели, токены, промпты, контекст, агенты, оркестрация, локальный запуск.</p>
+      <span class="pct">0% пройдено</span>
+      <div class="bar"><i></i></div>
+      <div class="links">
+        <a class="go" href="modules/ai-lecture.html">лекция →</a>
+        <a class="go ghost" href="modules/ai.html">тесты →</a>
+      </div>
+    </div>
+
+    <div class="mod" data-progress-for="programming" data-progress-total="18">
+      <div class="icon">💻</div>
+      <h3>Программирование</h3>
+      <p>C и память, указатели, структуры, алгоритмы, git, тесты, сборка.</p>
+      <span class="pct">0% пройдено</span>
+      <div class="bar"><i></i></div>
+      <div class="links">
+        <a class="go" href="modules/programming-lecture.html">лекция →</a>
+        <a class="go ghost" href="modules/programming.html">тесты →</a>
+      </div>
+    </div>
+
+    <div class="mod">
+      <div class="icon">🍥</div>
+      <h3>Мотивация</h3>
+      <p>Цитаты из «Наруто» и правила ниндзя для учёбы — на случай, когда всё надоело.</p>
+      <span class="pct">без галочек · просто читать</span>
+      <div class="links">
+        <a class="go" href="modules/motivation.html">цитаты →</a>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="hero">
+    <h2>Как сайт обновляется</h2>
+    <p>Модуль добавляется, когда в рабочем проекте появляется новая тема: сначала разбираем её
+    на практике, потом здесь появляется лекция — без воды, только то, что нужно понимать и уметь.
+    Отдельно от лекции лежат тесты: они показывают, что уже отложилось в голове.</p>
+    <p class="hint">Порядок разделов в лекции: «зачем это нужно» → «как устроено» → «что проверить» → «словарь».</p>
+  </div>
+
+  <footer>qwazisigm · только для личного пользования · 2026<br>
+    <a href="modules/motivation.html">мотивация</a> ·
+    <a href="modules/embedded-lecture.html">лекция embedded</a> ·
+    <a href="modules/ai-lecture.html">лекция ии</a> ·
+    <a href="modules/programming-lecture.html">лекция программирование</a>
+  </footer>
+</div>
+<script src="assets/app.js"></script>
+</body>
+</html>

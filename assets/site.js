@@ -389,12 +389,20 @@
     apply();
   }
 
+  function loadTranslate() {
+    if (document.querySelector('script[src*="translate.js"]')) return;
+    const script = document.createElement('script');
+    script.src = prefix() + 'assets/translate.js?v=1';
+    document.body.appendChild(script);
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
     buildHeader();
     renderIndex();
     buildLectureFooter();
     initGlossary();
     initShikamaru();
+    loadTranslate();
 
     const total = document.getElementById('read-total');
     if (total) total.textContent = totalRead() + ' of 40 lectures marked as read.';

@@ -41,7 +41,10 @@ the home page, breadcrumbs and prev/next links.
    “Key takeaways” → glossary term links.
 7. **New lecture:** add the HTML file, then add its slug and title to the matching course array in
    `assets/site.js` at the same index. Update the glossary if you introduce a new term.
-8. **Deployment:** commit and `git push`. GitHub Pages rebuilds automatically. No build command.
+8. **Word translation:** `assets/translate.js` lets readers click any word in a lecture or glossary
+   entry to see a Russian translation. It uses the bundled `assets/dictionary.js`; keep it offline
+   and do not highlight or wrap the page text.
+9. **Deployment:** commit and `git push`. GitHub Pages rebuilds automatically. No build command.
 
 ## Privacy
 

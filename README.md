@@ -45,6 +45,15 @@ There are no quizzes or test pages. The site is lectures only.
 - End with a short "Key takeaways" box and links to glossary terms.
 - Aim for 600–1,000 words of dense, useful content, not filler.
 
+## Word translations
+
+Click any English word in a lecture or glossary entry to see a Russian translation in a small
+popover. The page text is not changed or highlighted. The dictionary lives in
+`assets/dictionary.js`, is loaded only on the first click and requires no network requests.
+
+Translation data is derived from [@langle/en-ru](https://www.npmjs.com/package/@langle/en-ru)
+(CC BY-SA 4.0, Wiktionary contributors) with manual technical additions.
+
 ## Reading progress
 
 The "Mark as read" button stores a lecture id in `localStorage`. Nothing is sent to a server.

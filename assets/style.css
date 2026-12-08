@@ -193,6 +193,21 @@ a:hover{text-decoration:underline}
 .term.hidden{display:none}
 .empty{display:none;color:var(--muted);font-style:italic;margin:16px 0}
 
+/* --- word translation popover --- */
+.word-pop{
+  position:fixed;z-index:90;max-width:280px;padding:10px 13px;
+  background:#fff;border:3px solid var(--pink-soft);border-radius:14px;
+  box-shadow:var(--shadow);font-size:14px;line-height:1.45;color:var(--ink);
+  display:none;
+}
+.word-pop.open{display:block}
+.word-pop .en{
+  font:700 12px var(--mono);color:var(--pink-dark);letter-spacing:.04em;
+  overflow-wrap:anywhere;
+}
+.word-pop .ru{margin-top:3px;font-size:15px}
+.word-pop .hint{margin-top:5px;font-size:11px;color:var(--muted)}
+
 /* --- shikamaru --- */
 .shikamaru{
   position:fixed;right:18px;bottom:14px;z-index:50;

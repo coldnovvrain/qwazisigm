@@ -17,6 +17,8 @@ modules/embedded-lecture.html лекция по встраиваемым сис�
 modules/embedded.html         тесты по embedded
 modules/ai-lecture.html       лекция: ИИ, агенты, оркестрация
 modules/ai.html               тесты по ИИ
+modules/neural-lecture.html   углублённая лекция по нейросетям
+modules/neural.html           тесты по нейросетям
 modules/programming-lecture.html лекция по программированию
 modules/programming.html      тесты по программированию
 modules/motivation.html       цитаты из «Наруто» + правила учёбы

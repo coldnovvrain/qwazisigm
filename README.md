@@ -13,6 +13,8 @@ qwazisigm/
 │   ├── embedded.html             тесты по embedded
 │   ├── ai-lecture.html           лекция: ИИ, агенты, оркестрация
 │   ├── ai.html                   тесты по ИИ
+│   ├── neural-lecture.html       углублённая лекция по нейросетям
+│   ├── neural.html               тесты по нейросетям
 │   ├── programming-lecture.html  лекция по программированию
 │   ├── programming.html          тесты по программированию
 │   └── motivation.html           цитаты из «Наруто», правила учёбы

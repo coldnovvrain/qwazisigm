@@ -38,6 +38,7 @@ a:hover{text-decoration:underline}
   margin-bottom:26px;
 }
 .top .cat{width:64px;height:64px;image-rendering:pixelated;flex:0 0 auto}
+.top > div:not(.badge){flex:1 1 200px;min-width:0}
 .top h1{
   margin:0;font-size:28px;letter-spacing:.06em;text-transform:lowercase;
   font-family:"Courier New",monospace;color:var(--pink-dark);
@@ -79,6 +80,19 @@ a:hover{text-decoration:underline}
 .mod .go:hover{background:var(--pink-dark);text-decoration:none}
 .mod .go.ghost{background:#fff;color:var(--pink-dark)}
 .mod .go.ghost:hover{background:var(--pink-mist);text-decoration:none}
+
+.mod.feature{
+  grid-column:1/-1;flex-direction:row;align-items:center;gap:18px;flex-wrap:wrap;
+  border-color:var(--pink);background:linear-gradient(135deg,#fff 0%,#fff6f9 70%,#ffe9f0 100%);
+}
+.mod.feature .icon{font-size:34px}
+.mod.feature .feature-text{flex:1 1 320px;min-width:0}
+.mod.feature .feature-text h3{font-size:21px}
+.mod.feature .feature-side{display:flex;flex-direction:column;gap:8px;flex:0 1 270px;min-width:210px}
+.mod.feature .feature-side .bar{width:100%}
+@media (max-width:640px){
+  .mod.feature{flex-direction:column;align-items:stretch}
+}
 
 /* прогресс */
 .bar{height:12px;background:var(--pink-mist);border-radius:8px;overflow:hidden;border:2px solid var(--pink-soft)}

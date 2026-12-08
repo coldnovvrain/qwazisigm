@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Тесты: Нейросети — qwazisigm</title>
+<link rel="icon" href="../assets/cat.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-module="neural">
+<div class="wrap">
+
+  <div class="top">
+    <img class="cat" src="../assets/cat.svg" alt="pixel cat">
+    <div>
+      <h1>тесты: нейросети</h1>
+      <p>30 вопросов для самопроверки · сначала лекция</p>
+    </div>
+    <div class="badge">30 вопросов</div>
+  </div>
+
+  <div class="crumbs"><a href="../index.html">← на главную</a> · <a href="neural-lecture.html">лекция →</a> · <a href="motivation.html">мотивация</a></div>
+
+  <div class="section">
+    <h2>Прогресс</h2>
+    <span class="pct" id="progress-text">0 из 0 отмечено</span>
+    <div class="bar"><i id="progress-bar"></i></div>
+    <div class="note"><b>Как пользоваться:</b> сначала прочитай <a href="neural-lecture.html">лекцию</a>,
+    потом отмечай только то, что можешь объяснить без подсказки. Галочка без понимания — просто галочка.</div>
+  </div>
+
+  <div class="section">
+    <h2>1. Нейрон и слои</h2>
+    <label class="check"><input type="checkbox" class="check-box" data-id="n1"><span>Почему нейрон — это взвешенная сумма плюс нелинейность</span></label>
+    <label class="check"><input type="checkbox" class="check-box" data-id="n2"><span>Зачем нужна активация и что будет без неё</span></label>
+    <label class="check"><input type="checkbox" class="check-box" data-id="n3"><span>Как посчитать число параметров слоя по его размерам</span></label>
+  </div>
+
+  <div class="section">
+    <h2>2. Потери и градиентный спуск</h2>
+    <label class="check"><input type="checkbox" class="check-box" data-id="n4"><span>Чем MSE отличается от cross-entropy и когда что применять</span></label>
+    <label class="check"><input type="checkbox" class="check-box" data-id="n5"><span>Что делает learning rate и что бывает при слишком большом или маленьком</span></label>
+    <label class="check"><input type="checkbox" class="check-box" data-id="n6"><span>Чем эпоха отличается от шага и как их считать</span></label>
+  </div>
+
+  <div class="section">
+    <h2>3. Backpropagation</h2>
+    <label class="check"><input type="checkbox" class="check-box" data-id="n7"><span>Как цепное правило даёт градиент для простой сети</span></label>
+    <label class="check"><input type="checkbox" class="check-box" data-id="n8"><span>Зачем при обратном проходе нужны активации с прямого</span></label>
+    <label class="check"><input type="checkbox" class="check-box" data-id="n9"><span>Почему градиенты затухают и как с этим борются</span></label>
+  </div>
+
+  <div class="section">
+    <h2>4. Обобщение</h2>
+    <label class="check"><input type="checkbox" class="check-box" data-id="n10"><span>Чем переобучение отличается от недообучения по кривым loss</span></label>
+    <label class="check"><input type="checkbox" class="check-box" data-id="n11"><span>Зачем нужны train, validation и test и когда смотреть test</span></label>
+    <label class="check"><input type="checkbox" class="check-box" data-id="n12"><span>Что такое утечка данных и как её заметить</span></label>
+  </div>
+
+  <div class="section">
+    <h2>5. Свёрточные сети</h2>
+    <label class="check"><input type="checkbox" class="check-box" data-id="n13"><span>Как ядро, stride и padding влияют на размер выхода</span></label>
+    <label class="check"><input type="checkbox" class="check-box" data-id="n14"><span>Почему свёртка экономнее полносвязного слоя на изображении</span></label>
+    <label class="check"><input type="checkbox" class="check-box" data-id="n15"><span>Зачем ResNet нужны остаточные связи</span></label>
+  </div>
+
+  <div class="section">
+    <h2>6. RNN, LSTM, GRU</h2>
+    <label class="check"><input type="checkbox" class="check-box" data-id="n16"><span>Как рекуррентная сеть хранит состояние и что такое BPTT</span></label>
+    <label class="check"><input type="checkbox" class="check-box" data-id="n17"><span>Какие гейты есть у LSTM и что каждый делает</span></label>
+    <label class="check"><input type="checkbox" class="check-box" data-id="n18"><span>Почему трансформеры вытеснили RNN в обработке текста</span></label>
+  </div>
+
+  <div class="section">
+    <h2>7. Трансформер</h2>
+    <label class="check"><input type="checkbox" class="check-box" data-id="n19"><span>Что такое Q, K, V и как считается self-attention</span></label>
+    <label class="check"><input type="checkbox" class="check-box" data-id="n20"><span>Зачем делить на корень из размерности и нужна ли маска</span></label>
+    <label class="check"><input type="checkbox" class="check-box" data-id="n21"><span>Почему сложность внимания квадратична и зачем KV cache</span></label>
+  </div>
+
+  <div class="section">
+    <h2>8. Большие модели</h2>
+    <label class="check"><input type="checkbox" class="check-box" data-id="n22"><span>Как pretraining отличается от fine-tuning и SFT</span></label>
+    <label class="check"><input type="checkbox" class="check-box" data-id="n23"><span>Что делает LoRA и почему она экономит память</span></label>
+    <label class="check"><input type="checkbox" class="check-box" data-id="n24"><span>Как оценить память модели в fp16 и в 4 битах</span></label>
+  </div>
+
+  <div class="section">
+    <h2>9. Практика</h2>
+    <label class="check"><input type="checkbox" class="check-box" data-id="n25"><span>Из каких шагов состоит цикл обучения в PyTorch</span></label>
+    <label class="check"><input type="checkbox" class="check-box" data-id="n26"><span>Зачем переобучать сеть на одном батче при отладке</span></label>
+    <label class="check"><input type="checkbox" class="check-box" data-id="n27"><span>Что проверить, если loss стал NaN или не падает</span></label>
+  </div>
+
+  <div class="section">
+    <h2>10. Дальше и ограничения</h2>
+    <label class="check"><input type="checkbox" class="check-box" data-id="n28"><span>Какие темы по математике нужны для глубокого изучения</span></label>
+    <label class="check"><input type="checkbox" class="check-box" data-id="n29"><span>Почему бенчмарки могут обманывать и как проверять свою задачу</span></label>
+    <label class="check"><input type="checkbox" class="check-box" data-id="n30"><span>Какие ограничения у моделей: факты, смещения, приватность, энергия</span></label>
+  </div>
+
+  <div class="section">
+    <h2>Словарь</h2>
+    <table>
+      <tr><th>Слово</th><th>Простыми словами</th></tr>
+      <tr><td>Loss</td><td>число, показывающее ошибку модели</td></tr>
+      <tr><td>Градиент</td><td>направление роста функции</td></tr>
+      <tr><td>Backprop</td><td>обратный проход для градиентов</td></tr>
+      <tr><td>Overfitting</td><td>запоминание train вместо обобщения</td></tr>
+      <tr><td>Свёртка</td><td>скользящее ядро для локальных узоров</td></tr>
+      <tr><td>Внимание</td><td>взвешенное смешивание токенов</td></tr>
+      <tr><td>LoRA</td><td>дешёвое дообучение малыми добавками</td></tr>
+      <tr><td>Квантизация</td><td>сжатие весов для экономии памяти</td></tr>
+    </table>
+  </div>
+
+  <footer>qwazisigm · тесты нейросети · <a href="neural-lecture.html">лекция</a></footer>
+</div>
+<script src="../assets/app.js"></script>
+</body>
+</html>

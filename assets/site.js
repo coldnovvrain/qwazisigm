@@ -195,10 +195,10 @@
     if (!data || !n) return;
 
     const prev = n > 1
-      ? '<a class="prev" href="' + data.lectures[n - 2] + '.html">← ' + pad(n - 1) + '. ' + data.titles[n - 2] + '</a>'
+      ? '<a class="prev" href="' + pad(n - 1) + '-' + data.lectures[n - 2] + '.html">← ' + pad(n - 1) + '. ' + data.titles[n - 2] + '</a>'
       : '<span class="prev">You are at the beginning.</span>';
     const next = n < data.lectures.length
-      ? '<a class="next" href="' + data.lectures[n] + '.html">' + pad(n + 1) + '. ' + data.titles[n] + ' →</a>'
+      ? '<a class="next" href="' + pad(n + 1) + '-' + data.lectures[n] + '.html">' + pad(n + 1) + '. ' + data.titles[n] + ' →</a>'
       : '<span class="next">That is the last lecture. Onward to practice.</span>';
 
     host.innerHTML =
@@ -241,7 +241,7 @@
 
       const items = data.lectures.map((file, i) => {
         const done = isRead(course, i + 1);
-        return '<li><a class="' + (done ? 'done' : '') + '" href="' + course + '/' + file + '.html">' +
+        return '<li><a class="' + (done ? 'done' : '') + '" href="' + course + '/' + pad(i + 1) + '-' + file + '.html">' +
           '<span class="num">' + pad(i + 1) + '</span>' +
           '<span>' + data.titles[i] + '</span>' +
         '</a></li>';

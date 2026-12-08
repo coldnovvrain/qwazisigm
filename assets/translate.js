@@ -1,4 +1,4 @@
-// Click any English word in a lecture or glossary entry to see a Russian translation.
+﻿// Click any English word in a lecture or glossary entry to see a Russian translation.
 // The dictionary is bundled locally and loaded only on the first click.
 (function () {
   const script = document.currentScript || document.querySelector('script[src*="translate.js"]');
@@ -13,7 +13,7 @@
   pop.innerHTML =
     '<div class="en"></div>' +
     '<div class="ru"></div>' +
-    '<div class="hint">нажми в другом месте, чтобы закрыть</div>';
+    '<div class="hint">Ð½Ð°Ð¶Ð¼Ð¸ Ð² Ð´Ñ€ÑƒÐ³Ð¾Ð¼ Ð¼ÐµÑÑ‚Ðµ, Ñ‡Ñ‚Ð¾Ð±Ñ‹ Ð·Ð°ÐºÑ€Ñ‹Ñ‚ÑŒ</div>';
 
   if (document.body) document.body.appendChild(pop);
   else document.addEventListener('DOMContentLoaded', () => document.body.appendChild(pop));
@@ -33,7 +33,7 @@
     }
     dictLoading = true;
     const s = document.createElement('script');
-    s.src = base + 'dictionary.js?v=1';
+    s.src = base + 'dictionary.js?v=2';
     s.onload = () => {
       dictLoading = false;
       done();
@@ -45,7 +45,7 @@
     };
     s.onerror = () => {
       dictLoading = false;
-      ruEl.textContent = 'Не удалось загрузить словарь.';
+      ruEl.textContent = 'ÐÐµ ÑƒÐ´Ð°Ð»Ð¾ÑÑŒ Ð·Ð°Ð³Ñ€ÑƒÐ·Ð¸Ñ‚ÑŒ ÑÐ»Ð¾Ð²Ð°Ñ€ÑŒ.';
     };
     document.head.appendChild(s);
   }
@@ -93,8 +93,8 @@
   }
 
   function translate(word) {
-    const w = word.toLowerCase().replace(/[’]/g, "'");
-    if (/^\d+$/.test(w)) return 'число';
+    const w = word.toLowerCase().replace(/[â€™]/g, "'");
+    if (/^\d+$/.test(w)) return 'Ñ‡Ð¸ÑÐ»Ð¾';
 
     const exact = lookup(w);
     if (exact) return exact;
@@ -138,7 +138,7 @@
 
     if (!node || node.nodeType !== 3) return null;
     const text = node.textContent;
-    const re = /[A-Za-z0-9]+(?:['’\-][A-Za-z0-9]+)*/g;
+    const re = /[A-Za-z0-9]+(?:['â€™\-][A-Za-z0-9]+)*/g;
     let match;
 
     while ((match = re.exec(text))) {
@@ -174,12 +174,12 @@
 
   function show(hit) {
     enEl.textContent = hit.word;
-    ruEl.textContent = 'загрузка…';
+    ruEl.textContent = 'Ð·Ð°Ð³Ñ€ÑƒÐ·ÐºÐ°â€¦';
     position(hit.range);
 
     loadDictionary(() => {
       const t = translate(hit.word);
-      ruEl.textContent = t || 'перевод не найден';
+      ruEl.textContent = t || 'Ð¿ÐµÑ€ÐµÐ²Ð¾Ð´ Ð½Ðµ Ð½Ð°Ð¹Ð´ÐµÐ½';
       position(hit.range);
     });
   }
@@ -220,3 +220,4 @@
   window.addEventListener('scroll', hide, { passive: true });
   window.addEventListener('resize', hide);
 })();
+

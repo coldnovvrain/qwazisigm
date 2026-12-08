@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lecture 14 · Inference, Quantization, and Serving — qwazisigm</title>
+<link rel="icon" href="../assets/cat.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-course="ai" data-n="14">
+<div class="wrap">
+  <div id="site-header"></div>
+  <div id="site-crumbs"></div>
+
+  <article class="lecture">
+    <p class="kicker">AI · Lecture 14</p>
+    <h1>Inference, Quantization, and Serving</h1>
+    <p class="lead">Training a model is a one-time cost. Serving it is a forever cost. Inference
+    engineering is about memory, latency and throughput — not just model quality.</p>
+
+    <h2>Why it matters</h2>
+    <p>A model that is brilliant but takes ten seconds to answer, costs too much per request or does
+    not fit on the target hardware is not deployable. Most production trade-offs happen at inference
+    time.</p>
+
+    <h2>Prefill and decode</h2>
+    <p>Generation has two phases. <b>Prefill</b> processes the prompt in parallel and fills the KV
+    cache. <b>Decode</b> generates one token at a time, each step depending on the previous one.
+    Prefill is compute-bound; decode is often memory-bandwidth-bound because every token reads the
+    model weights and the cache.</p>
+    <p>That is why speed is usually reported as tokens per second, and why long prompts can feel slow
+    even when generation is fast.</p>
+
+    <h2>Where the memory goes</h2>
+    <p>Three things dominate: weights, KV cache and temporary activations.</p>
+    <p><b>Weights:</b> parameters × bytes per parameter. A 7B model in fp16 is about 14 GB; in 4-bit,
+    about 4 GB plus overhead.</p>
+    <p><b>KV cache:</b> roughly <code>2 × layers × d_model × sequence × batch × bytes</code>. It grows
+    linearly with context and batch size, and can exceed the weights for long conversations.</p>
+    <p><b>Activations:</b> usually small during generation but significant during large batched prefill.</p>
+
+    <h2>Quantization</h2>
+    <p>Quantization stores weights, and sometimes activations, in lower precision: fp16 → int8 → 4-bit.
+    It reduces memory and can speed up inference on supported hardware.</p>
+    <table>
+      <tr><th>Format</th><th>Typical use</th><th>Trade-off</th></tr>
+      <tr><td>fp16 / bf16</td><td>training and high-quality serving</td><td>largest memory</td></tr>
+      <tr><td>int8</td><td>serving on CPUs and GPUs</td><td>small quality loss</td></tr>
+      <tr><td>4-bit (GPTQ, AWQ, GGUF)</td><td>local and edge inference</td><td>more quality risk, less memory</td></tr>
+    </table>
+    <p>Quantization is not free: outliers, activation ranges and kernel support matter. Always
+    evaluate the quantized model on your own task, not just on perplexity.</p>
+
+    <h2>Serving techniques</h2>
+    <ul>
+      <li><b>Continuous batching:</b> add and remove requests from a running batch instead of waiting for the whole batch to finish.</li>
+      <li><b>Paged attention:</b> store the KV cache in fixed-size blocks to reduce fragmentation and support sharing.</li>
+      <li><b>Speculative decoding:</b> a small draft model proposes tokens; the large model verifies them in parallel.</li>
+      <li><b>Distillation:</b> train a smaller model to imitate a larger one for cheaper serving.</li>
+      <li><b>Caching:</b> reuse prompt prefixes or embeddings when requests share context.</li>
+    </ul>
+
+    <div class="note"><b>Latency vs throughput:</b> batching improves throughput but can increase
+    per-request latency. Choose the operating point from the product requirement, not from a generic
+    benchmark.</div>
+
+    <h2>Common mistakes</h2>
+    <ul>
+      <li><b>Comparing tokens per second without context.</b> Model size, quantization, prompt length and batch size all change the number.</li>
+      <li><b>Ignoring the KV cache.</b> Long contexts can run out of memory even when the weights fit.</li>
+      <li><b>Quantizing without evaluation.</b> A model can degrade on edge cases while looking fine on average.</li>
+      <li><b>Over-provisioning GPUs.</b> Measure utilization before buying bigger hardware.</li>
+    </ul>
+
+    <div class="takeaways">
+      <h2>Key takeaways</h2>
+      <ul>
+        <li>Prefill is parallel and compute-heavy; decode is sequential and memory-bandwidth-heavy.</li>
+        <li>Weights, KV cache and activations are the three memory budgets.</li>
+        <li>Quantization trades precision for memory and speed; evaluate on your task.</li>
+        <li>Batching, paged attention and speculative decoding improve serving efficiency.</li>
+      </ul>
+    </div>
+
+    <p class="terms">Terms: <a href="../glossary.html#kv-cache">KV cache</a>,
+    <a href="../glossary.html#quantization">quantization</a>,
+    <a href="../glossary.html#distillation">distillation</a></p>
+
+    <div id="lecture-footer"></div>
+  </article>
+
+  <footer>qwazisigm · AI lecture 14 · <a href="../index.html">home</a></footer>
+</div>
+<script src="../assets/site.js"></script>
+</body>
+</html>

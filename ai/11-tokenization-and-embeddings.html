@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lecture 11 · Tokenization and Embeddings — qwazisigm</title>
+<link rel="icon" href="../assets/cat.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-course="ai" data-n="11">
+<div class="wrap">
+  <div id="site-header"></div>
+  <div id="site-crumbs"></div>
+
+  <article class="lecture">
+    <p class="kicker">AI · Lecture 11</p>
+    <h1>Tokenization and Embeddings</h1>
+    <p class="lead">A language model never sees text. It sees integer ids produced by a tokenizer,
+    then vectors produced by an embedding table. Those two steps quietly shape what the model can
+    learn.</p>
+
+    <h2>Why it matters</h2>
+    <p>Token counts determine context limits, price and speed. Tokenization choices affect
+    multilingual performance, code, numbers and rare words. Embeddings determine how similarity is
+    represented before any attention happens.</p>
+
+    <h2>From text to tokens</h2>
+    <p>Modern models use subword tokenization, usually byte-pair encoding (BPE) or a variant. The
+    tokenizer starts with characters or bytes and repeatedly merges the most frequent pairs into new
+    tokens. Frequent words become one token; rare words split into pieces.</p>
+    <p>A vocabulary of 32k–200k tokens is typical. The same sentence can produce very different token
+    counts in English, Russian or code. That is why pricing pages say “per token”, not “per word”.</p>
+    <table>
+      <tr><th>Input</th><th>Possible tokens</th></tr>
+      <tr><td><code>unbelievable</code></td><td><code>un</code>, <code>believ</code>, <code>able</code></td></tr>
+      <tr><td><code>12345</code></td><td>digits or grouped chunks, depending on the tokenizer</td></tr>
+      <tr><td><code>def</code></td><td>often a single code token</td></tr>
+    </table>
+    <p>Special tokens mark roles: beginning of sequence, end of sequence, padding, separators,
+    tool-call boundaries. They are not text and must not appear in user input without escaping.</p>
+
+    <h2>Embeddings</h2>
+    <p>Each token id indexes a row in an embedding matrix of shape <code>(vocab, d_model)</code>.
+    The row is a learned vector. Similar tokens end up with vectors that point in similar directions,
+    though “similar” is defined by the training objective, not by a dictionary.</p>
+    <p>Embedding dimension is a design choice: 768 for many base models, 4096 or more for large ones.
+    Larger embeddings carry more information but cost memory and compute. Some models tie the input
+    embedding and output projection matrices to save parameters.</p>
+
+    <h3>Positional information</h3>
+    <p>Attention is permutation-invariant: without positions, “dog bites man” and “man bites dog”
+    look the same. Models add positional embeddings or use relative position schemes such as RoPE.
+    Position lets attention distinguish order while still processing tokens in parallel.</p>
+
+    <h2>Sentence and image embeddings</h2>
+    <p>For retrieval, a whole sentence is encoded into one vector, often by pooling token states or
+    using a dedicated [CLS] token. Contrastive training pulls matching pairs together and pushes
+    unrelated pairs apart. CLIP does the same for images and text, which is why you can search images
+    with a sentence.</p>
+
+    <div class="note"><b>Token budget:</b> a 1,000-word English text is roughly 1,300–1,500 tokens,
+    but the ratio varies by tokenizer and language. Always measure with the tokenizer you will
+    actually use.</div>
+
+    <h2>Common mistakes</h2>
+    <ul>
+      <li><b>Estimating cost in characters.</b> Tokenizers differ; measure tokens.</li>
+      <li><b>Assuming multilingual fairness.</b> Some languages need far more tokens for the same meaning.</li>
+      <li><b>Mixing tokenizers.</b> A model fine-tuned with one vocabulary cannot simply use another.</li>
+      <li><b>Treating embeddings as universal.</b> Vectors from different models are not comparable.</li>
+    </ul>
+
+    <div class="takeaways">
+      <h2>Key takeaways</h2>
+      <ul>
+        <li>Tokenization turns text into ids; subword schemes balance vocabulary size and coverage.</li>
+        <li>Token counts drive context limits, latency and cost.</li>
+        <li>Embeddings map ids to learned vectors; positions must be added explicitly.</li>
+        <li>Embedding spaces are model-specific and should not be mixed across models.</li>
+      </ul>
+    </div>
+
+    <p class="terms">Terms: <a href="../glossary.html#token">token</a>,
+    <a href="../glossary.html#embedding">embedding</a>,
+    <a href="../glossary.html#context-window">context window</a></p>
+
+    <div id="lecture-footer"></div>
+  </article>
+
+  <footer>qwazisigm · AI lecture 11 · <a href="../index.html">home</a></footer>
+</div>
+<script src="../assets/site.js"></script>
+</body>
+</html>

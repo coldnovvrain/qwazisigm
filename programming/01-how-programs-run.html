@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lecture 01 · How Programs Run — qwazisigm</title>
+<link rel="icon" href="../assets/cat.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-course="programming" data-n="1">
+<div class="wrap">
+  <div id="site-header"></div>
+  <div id="site-crumbs"></div>
+
+  <article class="lecture">
+    <p class="kicker">Programming · Lecture 01</p>
+    <h1>How Programs Run</h1>
+    <p class="lead">A program is text until something turns it into instructions the CPU can execute.
+    Understanding that path explains most “it works on my machine” problems.</p>
+
+    <h2>Why it matters</h2>
+    <p>Compilation, linking, loading and execution are not abstractions reserved for systems
+    programmers. They explain missing symbols, version conflicts, slow startup, crashes at addresses
+    you never wrote, and why a binary built on one machine may not run on another.</p>
+
+    <h2>From source to executable</h2>
+    <ol>
+      <li><b>Preprocessing.</b> The preprocessor expands includes and macros in C/C++.</li>
+      <li><b>Compilation.</b> Source becomes assembly, then object code for a specific CPU architecture.</li>
+      <li><b>Assembly.</b> Assembler turns textual instructions into machine code in an object file.</li>
+      <li><b>Linking.</b> The linker combines object files and libraries, resolves symbols and fixes addresses.</li>
+      <li><b>Loading.</b> The OS maps the executable into memory, sets up the stack and jumps to the entry point.</li>
+    </ol>
+<pre><code>gcc -E main.c -o main.i      # preprocess
+gcc -S main.i -o main.s      # compile to assembly
+gcc -c main.s -o main.o      # assemble
+gcc main.o -o app            # link</code></pre>
+
+    <h2>What the CPU actually does</h2>
+    <p>The CPU fetches an instruction, decodes it, executes it and writes a result. It works with a
+    small set of registers and memory addresses. Branches change the instruction pointer; calls push a
+    return address onto the stack. Modern CPUs execute many instructions out of order and
+    speculatively, but the programmer-visible model is still sequential.</p>
+    <p>Memory is not uniform. Registers are fastest, then several levels of cache, then RAM, then
+    disk. A cache miss can cost hundreds of cycles. This is why data layout and access patterns often
+    matter more than instruction count.</p>
+
+    <h2>Processes and the operating system</h2>
+    <p>A running program is a process with its own virtual address space, file descriptors and
+    credentials. The OS schedules it, isolates it from other processes and handles system calls. A
+    system call switches from user mode to kernel mode to read a file, allocate memory or send a
+    packet.</p>
+    <p>Virtual memory lets each process believe it owns a contiguous address range. The MMU translates
+    virtual pages to physical frames. A page fault occurs when the mapping is missing; the OS then
+    loads or allocates the page.</p>
+
+    <h3>Compiled, interpreted and JIT</h3>
+    <table>
+      <tr><th>Model</th><th>How it runs</th><th>Trade-off</th></tr>
+      <tr><td>Compiled</td><td>native machine code ahead of time</td><td>fast, platform-specific binaries</td></tr>
+      <tr><td>Interpreted</td><td>a runtime executes source or bytecode</td><td>portable, slower startup or execution</td></tr>
+      <tr><td>JIT</td><td>bytecode compiled to machine code at runtime</td><td>adaptive optimization, warm-up cost</td></tr>
+    </table>
+
+    <div class="note"><b>“Works on my machine” usually means:</b> different library versions,
+    different architecture, missing environment variables, different file paths or a binary linked
+    against a newer system library.</div>
+
+    <h2>Common mistakes</h2>
+    <ul>
+      <li><b>Confusing compile errors with link errors.</b> “Undefined reference” is a linker problem, not a syntax problem.</li>
+      <li><b>Ignoring the platform.</b> Endianness, word size and ABI differ across systems.</li>
+      <li><b>Blaming the language for startup time.</b> Loading dependencies and initializing runtimes costs real time.</li>
+      <li><b>Assuming the OS runs your code directly.</b> Libraries, loaders and kernels are part of the path.</li>
+    </ul>
+
+    <div class="takeaways">
+      <h2>Key takeaways</h2>
+      <ul>
+        <li>Source goes through preprocessing, compilation, assembly, linking and loading.</li>
+        <li>The CPU executes machine instructions using registers and a memory hierarchy.</li>
+        <li>Processes are isolated by virtual memory and enter the kernel through system calls.</li>
+        <li>Most portability bugs come from the toolchain, platform or runtime, not the syntax.</li>
+      </ul>
+    </div>
+
+    <p class="terms">Terms: <a href="../glossary.html#syscall">syscall</a>,
+    <a href="../glossary.html#virtual-memory">virtual memory</a>,
+    <a href="../glossary.html#abi">ABI</a></p>
+
+    <div id="lecture-footer"></div>
+  </article>
+
+  <footer>qwazisigm · programming lecture 01 · <a href="../index.html">home</a></footer>
+</div>
+<script src="../assets/site.js"></script>
+</body>
+</html>

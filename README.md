@@ -1,56 +1,58 @@
 # qwazisigm
 
-Личный учебный сайт. Статический: HTML + CSS + немного JavaScript, без сервера и без
-внешних запросов. Открывается двойным щелчком по `index.html`.
+A personal study site: 20 lectures on AI and machine learning, 20 lectures on programming and
+systems, and a searchable glossary. Static HTML, CSS and a little JavaScript. No build step, no
+server, no external fonts or analytics.
 
-## Что внутри
+Live site: **https://coldnovvrain.github.io/qwazisigm/**
+
+## Structure
 
 ```
-qwazisigm/
-├── index.html                    главная: модули, прогресс
-├── modules/
-│   ├── embedded-lecture.html     лекция по встраиваемым системам
-│   ├── embedded.html             тесты по embedded
-│   ├── ai-lecture.html           лекция: ИИ, агенты, оркестрация
-│   ├── ai.html                   тесты по ИИ
-│   ├── neural-lecture.html       углублённая лекция по нейросетям
-│   ├── neural.html               тесты по нейросетям
-│   ├── programming-lecture.html  лекция по программированию
-│   ├── programming.html          тесты по программированию
-│   └── motivation.html           цитаты из «Наруто», правила учёбы
-└── assets/
-    ├── style.css                 светло-розовое оформление, пиксельные акценты
-    ├── app.js                    прогресс в localStorage + виджет Шикамару
-    ├── cat.svg                   пиксельный котик
-    └── shikamaru.svg             пиксельный Шикамару
+index.html                     home: course cards, lecture lists, reading progress
+ai/                           20 AI lectures
+  01-introduction-to-ai-and-ml.html
+  ...
+  20-mlops-and-production-ai.html
+programming/                  20 programming lectures
+  01-how-programs-run.html
+  ...
+  20-production-operations.html
+glossary.html                 searchable glossary, 130+ terms
+assets/style.css              pink pixel-styled layout
+assets/site.js                catalogue, navigation, reading progress, Shikamaru
+assets/cat.svg                pixel cat
+assets/shikamaru.svg          pixel Shikamaru
 ```
 
-Лекции и тесты разделены: сначала читается лекция, потом отмечаются тесты. Шикамару
-лежит в правом нижнем углу и показывает, сколько отмечено.
+There are no quizzes or test pages. The site is lectures only.
 
-## Как обновлять
+## Adding or editing a lecture
 
-1. Новая тема → раздел в лекции (`modules/*-lecture.html`) и пункт в тестах (`modules/*.html`).
-2. Новый модуль → создать лекцию и тесты, добавить карточку на главную.
-3. Указать в карточке `data-progress-total` — число галочек в тестах модуля.
-4. Проверить, что число галочек совпадает с этим числом.
+1. Create or edit an HTML file in `ai/` or `programming/`.
+2. Use the existing lecture template: `data-course`, `data-n`, `.lecture`, `.kicker`, `.lead`,
+   sections, `.takeaways`, `.terms`, and `<div id="lecture-footer"></div>`.
+3. If the lecture is new, add its slug and title to the matching `lectures` / `titles` array in
+   `assets/site.js` at the same index. The home page and prev/next links are generated from it.
+4. Keep the site in English.
+5. Commit and push. GitHub Pages rebuilds automatically in 1–2 minutes.
 
-Правило лекции: «зачем нужно» → «как устроено» → «что проверить» → «словарь».
+## Lecture style
 
-## Публичная ссылка
+- Start with why the topic matters.
+- Explain concepts in plain English, with concrete examples, code or tables.
+- Include common mistakes.
+- End with a short "Key takeaways" box and links to glossary terms.
+- Aim for 600–1,000 words of dense, useful content, not filler.
 
-Сайт опубликован на GitHub Pages:
+## Reading progress
 
-**https://coldnovvrain.github.io/qwazisigm/**
+The "Mark as read" button stores a lecture id in `localStorage`. Nothing is sent to a server.
+Progress is per browser and per device.
 
-Репозиторий: https://github.com/coldnovvrain/qwazisigm
+## Privacy
 
-Ссылку можно открыть на телефоне и отправить друзьям. Обновления: commit → `git push`,
-GitHub Pages пересоберёт сайт за 1–2 минуты.
-
-## Приватность
-
-- Сайт публичный: его может открыть любой, у кого есть ссылка.
-- Прогресс хранится только в браузере (localStorage), на сервер ничего не уходит.
-- Сайт **не входит** в проект `Baranavichy-AI` и не упоминается в нём.
-- Не добавлять в репозиторий личные данные, секреты и токены.
+- The repository and site are public: anyone with the link can read them.
+- Do not add personal data, secrets, tokens or private notes.
+- Reading progress stays in the browser.
+- The site is independent of the `Baranavichy-AI` project and is not mentioned there.

@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lecture 19 · Software Architecture — qwazisigm</title>
+<link rel="icon" href="../assets/cat.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-course="programming" data-n="19">
+<div class="wrap">
+  <div id="site-header"></div>
+  <div id="site-crumbs"></div>
+
+  <article class="lecture">
+    <p class="kicker">Programming · Lecture 19</p>
+    <h1>Software Architecture</h1>
+    <p class="lead">Architecture is the set of decisions that are expensive to change later: module
+    boundaries, data ownership, communication paths and deployment shape. Good architecture makes
+    the common change cheap and the dangerous change visible.</p>
+
+    <h2>Why it matters</h2>
+    <p>Software rots when every change touches every module. Architecture is not about drawing boxes;
+    it is about reducing the number of places a change has to reach and making dependencies explicit.</p>
+
+    <h2>Coupling and cohesion</h2>
+    <p><b>Cohesion</b> is how strongly related the responsibilities inside a module are.
+    <b>Coupling</b> is how much modules depend on each other's details. Aim for high cohesion and low
+    coupling: one reason to change per module, and narrow interfaces between them.</p>
+    <p>Depend on abstractions at boundaries, not on concrete implementations. A database client, a
+    payment provider and a message queue should be behind interfaces you own.</p>
+
+    <h2>Boundaries and layers</h2>
+    <p>A common structure separates domain logic, application orchestration and infrastructure. The
+    domain does not import the web framework; the web layer calls the application; infrastructure
+    implements storage and external APIs.</p>
+    <ul>
+      <li><b>Domain:</b> rules and data that would exist even without a UI.</li>
+      <li><b>Application:</b> use cases that coordinate the domain.</li>
+      <li><b>Infrastructure:</b> databases, HTTP, queues, third-party SDKs.</li>
+    </ul>
+    <p>Ports and adapters makes the dependency direction explicit: the core defines interfaces, and
+    infrastructure implements them. This keeps the core testable without a real database.</p>
+
+    <h2>API contracts</h2>
+    <p>An API is a promise. Define request/response shapes, error codes, idempotency and versioning.
+    Backward-compatible changes add fields; removing or renaming fields breaks clients. Use semantic
+    versioning for libraries and explicit deprecation windows for services.</p>
+    <table>
+      <tr><th>Change</th><th>Compatibility</th></tr>
+      <tr><td>Add an optional field</td><td>usually compatible</td></tr>
+      <tr><td>Remove or rename a field</td><td>breaking</td></tr>
+      <tr><td>Change a type or meaning</td><td>breaking</td></tr>
+      <tr><td>Add a new endpoint</td><td>compatible</td></tr>
+    </table>
+
+    <h2>Monolith or services?</h2>
+    <p>A monolith is easier to develop, deploy and debug. Microservices let teams deploy
+    independently and scale components separately, but they add network failures, distributed
+    transactions, versioning and operational overhead.</p>
+    <p>Start with a modular monolith unless you have a concrete reason to distribute. Extract a
+    service when a boundary is stable and a separate deployment solves a real problem, not because
+    microservices are fashionable.</p>
+
+    <h3>Events and consistency</h3>
+    <p>Asynchronous events decouple producers and consumers, but introduce eventual consistency,
+    duplicates and ordering problems. Consumers must be idempotent. Cross-service transactions need
+    sagas or outbox patterns; two-phase commit is rarely the right default.</p>
+
+    <h2>Document decisions</h2>
+    <p>An architecture decision record (ADR) captures the context, the decision and the consequences.
+    Six months later, “why is it like this?” has an answer. Technical debt should be tracked with
+    impact and a repayment plan, not used as a vague insult.</p>
+
+    <div class="note"><b>Fitness functions:</b> encode architectural rules as automated checks —
+    dependency direction, layer violations, latency budgets. A diagram nobody enforces drifts
+    immediately.</div>
+
+    <h2>Common mistakes</h2>
+    <ul>
+      <li><b>Distributing too early.</b> Network calls replace function calls without a real need.</li>
+      <li><b>Shared database across services.</b> It couples schemas and defeats independence.</li>
+      <li><b>God service or god module.</b> Everything depends on it and every change touches it.</li>
+      <li><b>Architecture by diagram.</b> The code and the deployment tell the truth.</li>
+    </ul>
+
+    <div class="takeaways">
+      <h2>Key takeaways</h2>
+      <ul>
+        <li>Good architecture minimizes coupling and maximizes cohesion.</li>
+        <li>Keep domain logic independent of frameworks and infrastructure.</li>
+        <li>Treat APIs as contracts with explicit compatibility rules.</li>
+        <li>Prefer a modular monolith until distribution solves a real problem.</li>
+      </ul>
+    </div>
+
+    <p class="terms">Terms: <a href="../glossary.html#coupling-cohesion">coupling and cohesion</a>,
+    <a href="../glossary.html#dependency-injection">dependency injection</a>,
+    <a href="../glossary.html#saga">saga</a></p>
+
+    <div id="lecture-footer"></div>
+  </article>
+
+  <footer>qwazisigm · programming lecture 19 · <a href="../index.html">home</a></footer>
+</div>
+<script src="../assets/site.js"></script>
+</body>
+</html>

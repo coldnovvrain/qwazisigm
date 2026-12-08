@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lecture 04 · Loss Functions and Optimization — qwazisigm</title>
+<link rel="icon" href="../assets/cat.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-course="ai" data-n="4">
+<div class="wrap">
+  <div id="site-header"></div>
+  <div id="site-crumbs"></div>
+
+  <article class="lecture">
+    <p class="kicker">AI · Lecture 04</p>
+    <h1>Loss Functions and Optimization</h1>
+    <p class="lead">A model is only as good as the number it is told to minimize. The loss defines
+    what “good” means; the optimizer decides how fast and how reliably the model gets there.</p>
+
+    <h2>Why it matters</h2>
+    <p>Two teams can train the same architecture on the same data and get different results because
+    they chose different losses or learning rates. Loss and optimization are not implementation
+    details; they encode the objective.</p>
+
+    <h2>Choosing a loss</h2>
+    <table>
+      <tr><th>Task</th><th>Loss</th><th>Output</th></tr>
+      <tr><td>Regression</td><td>MSE or MAE</td><td>a real number</td></tr>
+      <tr><td>Binary classification</td><td>binary cross-entropy</td><td>one logit</td></tr>
+      <tr><td>Multi-class classification</td><td>cross-entropy</td><td>one logit per class</td></tr>
+      <tr><td>Ranking / preferences</td><td>pairwise or contrastive</td><td>scores or embeddings</td></tr>
+    </table>
+    <p><b>MSE</b> is <code>(1/n)Σ(ŷ − y)²</code>. It punishes large errors strongly, which is good
+    for symmetric noise and bad when outliers should not dominate. <b>MAE</b> is more robust to
+    outliers but has a non-smooth gradient at zero.</p>
+    <p><b>Cross-entropy</b> is <code>−log p_true</code> for a single correct class. It grows without
+    bound as the correct probability approaches zero, so the model is pushed away from confident
+    mistakes. For two classes, binary cross-entropy is the same idea with a sigmoid output.</p>
+
+    <h2>Batches, epochs and steps</h2>
+    <p>One pass over the training set is an <b>epoch</b>. The data is split into <b>batches</b>;
+    after each batch, the optimizer updates the weights. If the dataset has <code>N</code> examples
+    and the batch size is <code>B</code>, one epoch has about <code>N/B</code> steps.</p>
+    <p>Small batches add noise, which can help generalization but makes the loss curve jumpy. Large
+    batches are more stable and use hardware better, but may need a larger learning rate and more
+    regularization.</p>
+
+    <h2>Gradient descent and its variants</h2>
+    <p>Plain SGD updates every parameter by <code>−lr · gradient</code>. It is simple and often
+    generalizes well, but it is slow in narrow valleys and sensitive to the learning rate.</p>
+    <ul>
+      <li><b>Momentum</b> accumulates a velocity, smoothing noisy gradients and accelerating through
+      consistent directions.</li>
+      <li><b>RMSProp</b> scales each parameter's step by its recent gradient magnitude.</li>
+      <li><b>Adam</b> combines momentum with per-parameter scaling. It is a strong default for
+      transformers and sparse gradients.</li>
+      <li><b>AdamW</b> applies weight decay separately from the adaptive update, which is usually
+      the better choice for modern networks.</li>
+    </ul>
+
+    <h3>Learning-rate schedules</h3>
+    <p>A constant learning rate is rarely optimal. Common patterns:</p>
+    <ul>
+      <li><b>Warmup:</b> start small and increase for the first few hundred steps, then decay.</li>
+      <li><b>Cosine decay:</b> gradually reduce to near zero over training.</li>
+      <li><b>Step decay:</b> multiply by 0.1 at fixed milestones.</li>
+    </ul>
+    <p>Warmup is especially important for transformers: early gradients can be large and unstable
+    before normalization statistics settle.</p>
+
+<pre><code>optimizer = torch.optim.AdamW(model.parameters(), lr=3e-4, weight_decay=0.01)
+scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=epochs)
+
+for epoch in range(epochs):
+    for x, y in train_loader:
+        optimizer.zero_grad()
+        loss = criterion(model(x), y)
+        loss.backward()
+        optimizer.step()
+    scheduler.step()</code></pre>
+
+    <h2>Reading the loss curve</h2>
+    <table>
+      <tr><th>Pattern</th><th>Likely cause</th></tr>
+      <tr><td>Both train and validation fall</td><td>learning is working</td></tr>
+      <tr><td>Train falls, validation rises</td><td>overfitting</td></tr>
+      <tr><td>Both flat</td><td>learning rate too small, broken data, or too little capacity</td></tr>
+      <tr><td>Loss becomes NaN</td><td>learning rate too high, log(0), or exploding gradients</td></tr>
+      <tr><td>Loss oscillates wildly</td><td>batch too small or learning rate too high</td></tr>
+    </table>
+
+    <div class="note"><b>Sanity check:</b> a freshly initialized classifier should have a loss near
+    <code>ln(C)</code> for C classes. If it starts at 0.01, the labels or logits are probably wrong.</div>
+
+    <h2>Common mistakes</h2>
+    <ul>
+      <li><b>Using accuracy as a training loss.</b> Accuracy is not differentiable; use a surrogate loss.</li>
+      <li><b>Averaging vs summing.</b> Changing reduction changes the gradient scale and effective learning rate.</li>
+      <li><b>Not zeroing gradients.</b> PyTorch accumulates gradients unless you call <code>zero_grad()</code>.</li>
+      <li><b>Tuning the learning rate without checking data.</b> A broken pipeline can look like an optimization problem.</li>
+    </ul>
+
+    <div class="takeaways">
+      <h2>Key takeaways</h2>
+      <ul>
+        <li>The loss encodes the objective; choose it to match the task and the cost of errors.</li>
+        <li>Batch size, learning rate and schedule are coupled; change them together.</li>
+        <li>AdamW is a solid default, but SGD with momentum can generalize better on some vision tasks.</li>
+        <li>Read the loss curve before changing the architecture.</li>
+      </ul>
+    </div>
+
+    <p class="terms">Terms: <a href="../glossary.html#cross-entropy">cross-entropy</a>,
+    <a href="../glossary.html#gradient">gradient</a>,
+    <a href="../glossary.html#overfitting">overfitting</a></p>
+
+    <div id="lecture-footer"></div>
+  </article>
+
+  <footer>qwazisigm · AI lecture 04 · <a href="../index.html">home</a></footer>
+</div>
+<script src="../assets/site.js"></script>
+</body>
+</html>

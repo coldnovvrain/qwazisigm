@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lecture 03 · Memory Layout and Lifetime — qwazisigm</title>
+<link rel="icon" href="../assets/cat.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-course="programming" data-n="3">
+<div class="wrap">
+  <div id="site-header"></div>
+  <div id="site-crumbs"></div>
+
+  <article class="lecture">
+    <p class="kicker">Programming · Lecture 03</p>
+    <h1>Memory Layout and Lifetime</h1>
+    <p class="lead">Every value lives somewhere and for some amount of time. Most crashes, leaks and
+    “impossible” data corruption come from misunderstanding one of those two facts.</p>
+
+    <h2>Why it matters</h2>
+    <p>A pointer does not tell you whether the memory it points to is still valid. A buffer does not
+    know its own length. A program can run for days and then fail because a small leak or a
+    use-after-free finally crossed a boundary.</p>
+
+    <h2>The segments of a process</h2>
+    <table>
+      <tr><th>Region</th><th>Stores</th><th>Lifetime</th></tr>
+      <tr><td>Text</td><td>machine code, read-only constants</td><td>whole process</td></tr>
+      <tr><td>Data</td><td>initialized globals and statics</td><td>whole process</td></tr>
+      <tr><td>BSS</td><td>zero-initialized globals and statics</td><td>whole process</td></tr>
+      <tr><td>Heap</td><td>dynamic allocations</td><td>until freed</td></tr>
+      <tr><td>Stack</td><td>locals, arguments, return addresses</td><td>until function returns</td></tr>
+    </table>
+    <p>The stack is fast because allocation is just moving a pointer. The heap is flexible but needs
+    an allocator, can fragment and is slower. Each thread usually has its own stack and shares the
+    heap.</p>
+
+    <h2>Stack lifetime</h2>
+    <p>Returning a pointer to a local variable is a classic bug:</p>
+<pre><code>int *make_value(void) {
+    int value = 42;
+    return &amp;value;          // value dies when the function returns
+}</code></pre>
+    <p>The memory may still contain 42 for a while, which makes the bug intermittent. The next
+    function call can overwrite it. Static allocation, caller-provided buffers or heap allocation fix
+    the lifetime, each with different trade-offs.</p>
+
+    <h2>Heap lifetime</h2>
+    <p>Heap memory lives until it is explicitly freed or the process exits. Forgetting to free is a
+    leak; freeing twice is undefined behavior; using after free is undefined behavior. A dangling
+    pointer can look valid and corrupt unrelated data.</p>
+    <p>Tools help: AddressSanitizer catches many use-after-free and overflow bugs, Valgrind detects
+    leaks and invalid accesses, and static analysis can flag suspicious ownership. Runtime checks are
+    not a substitute for a clear ownership model.</p>
+
+    <h3>Ownership models</h3>
+    <ul>
+      <li><b>Manual:</b> C-style <code>malloc</code>/<code>free</code>; maximum control, maximum responsibility.</li>
+      <li><b>RAII:</b> C++ constructors acquire, destructors release; exceptions still clean up.</li>
+      <li><b>Ownership types:</b> Rust's borrow checker enforces lifetimes at compile time.</li>
+      <li><b>Garbage collection:</b> the runtime reclaims unreachable objects; simpler, with pauses and overhead.</li>
+      <li><b>Reference counting:</b> deterministic release, but cycles need special handling.</li>
+    </ul>
+
+    <h2>Fragmentation</h2>
+    <p>Even with enough total free memory, allocation can fail if no single contiguous block is large
+    enough. Long-running services that allocate variable-size objects are prone to this. Pools,
+    arenas and fixed-size allocators reduce fragmentation and improve predictability.</p>
+
+    <div class="note"><b>Stack overflow:</b> deep recursion or a huge local array can exhaust the
+    stack. The OS usually kills the process; on an embedded target it may silently corrupt memory
+    instead.</div>
+
+    <h2>Common mistakes</h2>
+    <ul>
+      <li><b>Returning a pointer to a local.</b> The stack frame is gone.</li>
+      <li><b>Using memory after free.</b> The allocator may reuse it immediately.</li>
+      <li><b>Leaking in a loop.</b> A small leak becomes fatal over days.</li>
+      <li><b>Assuming zeroed heap memory.</b> <code>malloc</code> returns uninitialized bytes; use <code>calloc</code> or initialize explicitly.</li>
+    </ul>
+
+    <div class="takeaways">
+      <h2>Key takeaways</h2>
+      <ul>
+        <li>Stack memory is automatic and scoped; heap memory is manual and long-lived.</li>
+        <li>Lifetime bugs are often intermittent because freed memory still contains old values.</li>
+        <li>Choose an ownership model and use tooling to enforce it.</li>
+        <li>Fragmentation and stack limits matter in long-running and embedded systems.</li>
+      </ul>
+    </div>
+
+    <p class="terms">Terms: <a href="../glossary.html#dangling-pointer">dangling pointer</a>,
+    <a href="../glossary.html#memory-leak">memory leak</a>,
+    <a href="../glossary.html#raii">RAII</a></p>
+
+    <div id="lecture-footer"></div>
+  </article>
+
+  <footer>qwazisigm · programming lecture 03 · <a href="../index.html">home</a></footer>
+</div>
+<script src="../assets/site.js"></script>
+</body>
+</html>

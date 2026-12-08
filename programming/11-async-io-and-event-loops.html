@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lecture 11 · Async I/O and Event Loops — qwazisigm</title>
+<link rel="icon" href="../assets/cat.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-course="programming" data-n="11">
+<div class="wrap">
+  <div id="site-header"></div>
+  <div id="site-crumbs"></div>
+
+  <article class="lecture">
+    <p class="kicker">Programming · Lecture 11</p>
+    <h1>Async I/O and Event Loops</h1>
+    <p class="lead">Most servers spend their time waiting for disks and networks. Async I/O turns that
+    waiting into useful work without spawning a thread per connection.</p>
+
+    <h2>Why it matters</h2>
+    <p>A thread per request is simple until ten thousand connections arrive. Threads consume stack
+    memory and context switches. Event-driven servers handle many connections with a small number of
+    threads by waiting on readiness instead of blocking.</p>
+
+    <h2>Blocking vs non-blocking</h2>
+    <p>A blocking read sleeps until data arrives. A non-blocking read returns immediately: either with
+    data or with “not ready”. An event loop asks the OS which file descriptors are ready, processes
+    them, then repeats.</p>
+    <p>Readiness means “you can read without blocking”; it does not mean the whole message has
+    arrived. You still need buffering and framing. Completion-based APIs (IOCP, io_uring) tell you
+    when an operation finished instead.</p>
+
+    <h2>The event loop</h2>
+    <pre><code>while (running) {
+    events = poll(interest_set, timeout);
+    for (event : events) {
+        handler = handlers[event.fd];
+        handler(event);
+    }
+    run_scheduled_timers();
+}</code></pre>
+    <p>The loop must never block on one operation. One slow handler stalls every connection. CPU-heavy
+    work belongs on a worker thread or a separate process, not inside the loop.</p>
+
+    <table>
+      <tr><th>API</th><th>Platform</th><th>Style</th></tr>
+      <tr><td>select</td><td>portable</td><td>readiness, limited fd count</td></tr>
+      <tr><td>poll</td><td>POSIX</td><td>readiness, no fixed limit</td></tr>
+      <tr><td>epoll</td><td>Linux</td><td>readiness, scalable</td></tr>
+      <tr><td>kqueue</td><td>BSD/macOS</td><td>readiness and events</td></tr>
+      <tr><td>IOCP</td><td>Windows</td><td>completion-based</td></tr>
+      <tr><td>io_uring</td><td>Linux</td><td>submission/completion queues</td></tr>
+    </table>
+
+    <h2>Promises and async/await</h2>
+    <p>Futures and promises represent a value that will exist later. <code>async/await</code> is
+    syntax for chaining continuations: the function suspends at an <code>await</code> and resumes
+    when the operation completes. It looks sequential but does not block the thread.</p>
+<pre><code>async function load(url) {
+  const response = await fetch(url);
+  const data = await response.json();
+  return data;
+}</code></pre>
+    <p>Under the hood an event loop schedules the continuation. If the language runtime uses a
+    single-threaded loop, a long computation inside an async function still freezes everything.</p>
+
+    <h2>Backpressure</h2>
+    <p>Async producers can outrun consumers. Unbounded queues turn a slow consumer into an
+    out-of-memory crash. Bounded queues, credit-based flow control and timeouts apply backpressure.
+    “Just await everything” is not a capacity plan.</p>
+
+    <div class="note"><b>Async is not parallelism:</b> it improves throughput for I/O-bound work. For
+    CPU-bound work, use multiple cores, a thread pool or separate processes.</div>
+
+    <h2>Common mistakes</h2>
+    <ul>
+      <li><b>Blocking calls inside the loop.</b> A synchronous file read or sleep stalls all clients.</li>
+      <li><b>Unbounded concurrency.</b> Launching a million promises exhausts memory.</li>
+      <li><b>Forgetting errors.</b> An unhandled rejection can silently skip cleanup.</li>
+      <li><b>Mixing async and shared mutable state without synchronization.</b> The event loop is not a lock.</li>
+    </ul>
+
+    <div class="takeaways">
+      <h2>Key takeaways</h2>
+      <ul>
+        <li>Event loops wait for readiness and process many connections with few threads.</li>
+        <li>Readiness is not message completion; you still need buffering and framing.</li>
+        <li>Async/await is continuation syntax, not magic parallelism.</li>
+        <li>Bound concurrency and apply backpressure to stay stable.</li>
+      </ul>
+    </div>
+
+    <p class="terms">Terms: <a href="../glossary.html#backpressure">backpressure</a>,
+    <a href="../glossary.html#context-switch">context switch</a>,
+    <a href="../glossary.html#rate-limiting">rate limiting</a></p>
+
+    <div id="lecture-footer"></div>
+  </article>
+
+  <footer>qwazisigm · programming lecture 11 · <a href="../index.html">home</a></footer>
+</div>
+<script src="../assets/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lecture 18 · Generative Models: Autoencoders, GANs, Diffusion — qwazisigm</title>
+<link rel="icon" href="../assets/cat.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-course="ai" data-n="18">
+<div class="wrap">
+  <div id="site-header"></div>
+  <div id="site-crumbs"></div>
+
+  <article class="lecture">
+    <p class="kicker">AI · Lecture 18</p>
+    <h1>Generative Models: Autoencoders, GANs, Diffusion</h1>
+    <p class="lead">Generative models learn a data distribution and sample from it. Different families
+    make different trade-offs between sample quality, training stability, speed and control.</p>
+
+    <h2>Why it matters</h2>
+    <p>Generation is not only images. It is data augmentation, anomaly detection, compression,
+    simulation and design. Understanding the families helps you choose the right tool instead of
+    applying the latest architecture to every problem.</p>
+
+    <h2>Autoencoders and VAEs</h2>
+    <p>An autoencoder compresses input into a latent vector and reconstructs it. A plain autoencoder
+    is good for compression and denoising, but its latent space may have gaps. A variational
+    autoencoder (VAE) forces the latent distribution toward a prior, usually a Gaussian, so sampling
+    becomes possible.</p>
+    <p>The VAE loss combines reconstruction error with a KL penalty that keeps the latent distribution
+    close to the prior. The trade-off: more regularization improves sampling but can blur
+    reconstructions.</p>
+
+    <h2>GANs</h2>
+    <p>A generator creates samples; a discriminator tries to tell real from fake. They train against
+    each other: the generator improves by fooling the discriminator, the discriminator improves by
+    spotting fakes.</p>
+    <p>GANs can produce sharp images quickly, but training is unstable. Common failure modes are
+    <b>mode collapse</b> (the generator produces a few convincing samples and ignores the rest of the
+    distribution) and oscillation between generator and discriminator.</p>
+
+    <h2>Diffusion models</h2>
+    <p>Diffusion learns to reverse a noising process. In training, noise is added to a real sample
+    over many steps; the model learns to predict the noise at each level. In generation, it starts
+    from pure noise and denoises step by step.</p>
+    <ol>
+      <li><b>Forward process:</b> gradually add Gaussian noise until the sample is indistinguishable from noise.</li>
+      <li><b>Reverse process:</b> a network predicts and removes noise, conditioned on the timestep and prompt.</li>
+      <li><b>Sampling:</b> repeat the reverse step, often with a faster scheduler than the training schedule.</li>
+    </ol>
+    <p>Latent diffusion runs the process in a compressed latent space, which is much cheaper than
+    pixel space. Text conditioning is injected through cross-attention. Classifier-free guidance
+    strengthens the prompt at the cost of diversity.</p>
+
+    <h3>Choosing a family</h3>
+    <table>
+      <tr><th>Family</th><th>Strength</th><th>Weakness</th></tr>
+      <tr><td>VAE</td><td>stable, smooth latent space</td><td>blurry samples</td></tr>
+      <tr><td>GAN</td><td>sharp, fast sampling</td><td>unstable training, mode collapse</td></tr>
+      <tr><td>Diffusion</td><td>high quality, controllable</td><td>slow iterative sampling</td></tr>
+      <tr><td>Autoregressive</td><td>strong likelihood, flexible</td><td>sequential and expensive</td></tr>
+    </table>
+
+    <div class="note"><b>Evaluation is hard:</b> FID measures distribution distance, not whether an
+    image is useful. CLIPScore measures prompt alignment, not aesthetics. Use human review for the
+    property you actually care about.</div>
+
+    <h2>Common mistakes</h2>
+    <ul>
+      <li><b>Comparing samples without a fixed seed and prompt set.</b> Cherry-picked examples prove nothing.</li>
+      <li><b>Ignoring diversity.</b> A model can be accurate on average and collapse on minorities.</li>
+      <li><b>Using FID as the only metric.</b> It rewards perceptual similarity, not correctness or safety.</li>
+      <li><b>Forgetting licensing and provenance.</b> Generated data can carry legal and ethical baggage.</li>
+    </ul>
+
+    <div class="takeaways">
+      <h2>Key takeaways</h2>
+      <ul>
+        <li>Autoencoders compress; VAEs make the latent space sampleable.</li>
+        <li>GANs trade training stability for sharp, fast generation.</li>
+        <li>Diffusion models denoise from pure noise and dominate high-quality image generation.</li>
+        <li>Evaluate diversity, alignment and human usefulness, not just a single score.</li>
+      </ul>
+    </div>
+
+    <p class="terms">Terms: <a href="../glossary.html#diffusion-model">diffusion model</a>,
+    <a href="../glossary.html#embedding">embedding</a>,
+    <a href="../glossary.html#eval">eval</a></p>
+
+    <div id="lecture-footer"></div>
+  </article>
+
+  <footer>qwazisigm · AI lecture 18 · <a href="../index.html">home</a></footer>
+</div>
+<script src="../assets/site.js"></script>
+</body>
+</html>

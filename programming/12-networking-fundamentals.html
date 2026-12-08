@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lecture 12 · Networking Fundamentals — qwazisigm</title>
+<link rel="icon" href="../assets/cat.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-course="programming" data-n="12">
+<div class="wrap">
+  <div id="site-header"></div>
+  <div id="site-crumbs"></div>
+
+  <article class="lecture">
+    <p class="kicker">Programming · Lecture 12</p>
+    <h1>Networking Fundamentals</h1>
+    <p class="lead">A network is a stack of promises: IP delivers packets, TCP turns them into a byte
+    stream, TLS protects it, HTTP gives it meaning. Each layer can fail in its own way.</p>
+
+    <h2>Why it matters</h2>
+    <p>Timeouts, retries, partial reads, DNS failures, TLS errors and slow clients are normal, not
+    exceptional. Code that assumes the network is reliable works in development and collapses in
+    production.</p>
+
+    <h2>Layers and addresses</h2>
+    <p>An IP address identifies a host; a port identifies a service on that host. DNS maps names to
+    addresses. A connection is identified by the four-tuple (source IP, source port, destination IP,
+    destination port).</p>
+    <table>
+      <tr><th>Layer</th><th>Job</th><th>Examples</th></tr>
+      <tr><td>Link</td><td>local delivery</td><td>Ethernet, Wi-Fi</td></tr>
+      <tr><td>Internet</td><td>routing between networks</td><td>IP</td></tr>
+      <tr><td>Transport</td><td>process-to-process delivery</td><td>TCP, UDP, QUIC</td></tr>
+      <tr><td>Application</td><td>protocol semantics</td><td>HTTP, DNS, SMTP</td></tr>
+    </table>
+
+    <h2>TCP and UDP</h2>
+    <p>TCP provides a reliable, ordered byte stream. It handles retransmission, flow control and
+    congestion control. The cost is latency: the three-way handshake, acknowledgements and
+    head-of-line blocking when a packet is lost.</p>
+    <p>UDP is connectionless and unreliable: datagrams may be lost, duplicated or reordered. It is
+    used for games, voice, video and DNS, where lower latency matters more than perfect delivery.
+    QUIC builds reliability and encryption on top of UDP and avoids TCP's head-of-line blocking.</p>
+<pre><code>// TCP server, simplified
+int fd = socket(AF_INET, SOCK_STREAM, 0);
+bind(fd, address, sizeof address);
+listen(fd, backlog);
+
+int client = accept(fd, NULL, NULL);
+ssize_t n = read(client, buffer, sizeof buffer);   // may be partial</code></pre>
+    <p><code>read</code> returns the number of bytes available, not necessarily the whole message.
+    Application protocols must define message framing: length prefixes, delimiters or fixed-size
+    records.</p>
+
+    <h2>HTTP and TLS</h2>
+    <p>HTTP is a request/response protocol. HTTP/1.1 uses text headers and persistent connections.
+    HTTP/2 multiplexes streams over one connection. HTTP/3 runs over QUIC. TLS provides encryption,
+    integrity and authentication; certificates bind a public key to a name.</p>
+    <p>Always use timeouts. A client without a timeout can wait forever; a server without one can
+    leak connections. Set connect, read and total timeouts separately.</p>
+
+    <h2>Retries and idempotency</h2>
+    <p>Retries improve reliability only if the operation is safe to repeat. GET, PUT and DELETE are
+    idempotent by design; POST is not. Use an idempotency key for payment and order creation so a
+    retry does not charge twice.</p>
+    <p>Retry with exponential backoff and jitter, cap the number of attempts and respect server
+    overload signals such as 429 and 503.</p>
+
+    <div class="note"><b>Partial failure is the default:</b> the request may have succeeded even if
+    the client did not receive the response. Design operations to be idempotent or query the state
+    afterward.</div>
+
+    <h2>Common mistakes</h2>
+    <ul>
+      <li><b>Assuming one read equals one message.</b> TCP is a stream, not a packet boundary.</li>
+      <li><b>No timeouts.</b> Hung connections accumulate.</li>
+      <li><b>Retrying non-idempotent writes.</b> Duplicate side effects.</li>
+      <li><b>Ignoring DNS and TLS.</b> Both fail independently of the application protocol.</li>
+    </ul>
+
+    <div class="takeaways">
+      <h2>Key takeaways</h2>
+      <ul>
+        <li>IP routes packets; TCP provides a reliable byte stream; UDP does not.</li>
+        <li>Application protocols must define framing; reads can be partial.</li>
+        <li>Set timeouts and retry only idempotent operations.</li>
+        <li>Partial failure is normal; design for retries and state checks.</li>
+      </ul>
+    </div>
+
+    <p class="terms">Terms: <a href="../glossary.html#idempotency">idempotency</a>,
+    <a href="../glossary.html#exponential-backoff">exponential backoff</a>,
+    <a href="../glossary.html#circuit-breaker">circuit breaker</a></p>
+
+    <div id="lecture-footer"></div>
+  </article>
+
+  <footer>qwazisigm · programming lecture 12 · <a href="../index.html">home</a></footer>
+</div>
+<script src="../assets/site.js"></script>
+</body>
+</html>

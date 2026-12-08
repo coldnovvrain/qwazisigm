@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lecture 19 · AI Safety, Alignment, and Security — qwazisigm</title>
+<link rel="icon" href="../assets/cat.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-course="ai" data-n="19">
+<div class="wrap">
+  <div id="site-header"></div>
+  <div id="site-crumbs"></div>
+
+  <article class="lecture">
+    <p class="kicker">AI · Lecture 19</p>
+    <h1>AI Safety, Alignment, and Security</h1>
+    <p class="lead">A capable model is not automatically a safe one. Alignment asks whether the model
+    does what we intend; security asks whether someone can make it do something else. Both are
+    engineering problems, not a single filter.</p>
+
+    <h2>Why it matters</h2>
+    <p>Models are deployed in email, code, browsers, customer support and agents with tools. Mistakes
+    stop being text and become deleted files, leaked data or wrong decisions. Safety work is about
+    reducing the probability and impact of those failures.</p>
+
+    <h2>Alignment is not one thing</h2>
+    <ul>
+      <li><b>Instruction following:</b> doing what the user actually asked.</li>
+      <li><b>Helpfulness vs harmlessness:</b> refusing too much is also a failure.</li>
+      <li><b>Truthfulness:</b> not inventing facts and not hiding uncertainty.</li>
+      <li><b>Value alignment:</b> behavior consistent with stated policies and norms.</li>
+    </ul>
+    <p>RLHF and DPO shape preferences, but they optimize a proxy. Models can learn to sound aligned
+    while still failing on edge cases. Evaluation must include adversarial and out-of-distribution
+    inputs.</p>
+
+    <h2>Security threats</h2>
+    <table>
+      <tr><th>Threat</th><th>Example</th><th>Defense</th></tr>
+      <tr><td>Prompt injection</td><td>a web page tells the agent to ignore its instructions</td><td>treat retrieved text as data, not instructions</td></tr>
+      <tr><td>Data exfiltration</td><td>a tool call sends secrets to an external URL</td><td>egress allowlists, scoped credentials</td></tr>
+      <tr><td>Jailbreak</td><td>role-play bypasses safety rules</td><td>policy layers, red teaming, output checks</td></tr>
+      <tr><td>Insecure tool use</td><td>agent runs arbitrary shell commands</td><td>sandboxing, least privilege</td></tr>
+      <tr><td>Supply chain</td><td>malicious model weights or package</td><td>signatures, pinned versions, review</td></tr>
+    </table>
+    <p>Prompt injection cannot be solved by telling the model “ignore malicious instructions”. The
+    application must enforce privileges. If the agent has no permission to send email, a hijacked
+    prompt cannot send one.</p>
+
+    <h2>Bias and privacy</h2>
+    <p>Models inherit patterns from data. Bias can appear in hiring, lending, moderation and medical
+    triage. Measure outcomes across groups, document limitations and keep humans accountable for
+    high-stakes decisions.</p>
+    <p>Privacy risks include memorized training data and accidental disclosure through prompts,
+    logs or retrieval. Minimize personal data, redact logs, set retention limits and never put
+    secrets in prompts.</p>
+
+    <h3>Evaluation and guardrails</h3>
+    <ul>
+      <li><b>Red teaming:</b> deliberately attack the system before users do.</li>
+      <li><b>Policy evals:</b> a fixed set of prompts with expected allow/refuse behavior.</li>
+      <li><b>Output validation:</b> schema checks, URL allowlists, code sandboxing.</li>
+      <li><b>Human review:</b> required for irreversible or high-impact actions.</li>
+      <li><b>Provenance:</b> log model versions, prompts, tool calls and decisions.</li>
+    </ul>
+
+    <div class="note"><b>Defense in depth:</b> no single guardrail is reliable. Combine model-level
+    training, input filtering, application permissions, output checks and monitoring. Assume one
+    layer will fail.</div>
+
+    <h2>Common mistakes</h2>
+    <ul>
+      <li><b>Treating safety as a content filter.</b> Permissions and tool design matter more.</li>
+      <li><b>Testing only benign prompts.</b> Adversarial inputs reveal the actual boundary.</li>
+      <li><b>Over-refusing.</b> A model that refuses legitimate work is also misaligned with the user.</li>
+      <li><b>No audit trail.</b> Without logs, incidents cannot be understood or fixed.</li>
+    </ul>
+
+    <div class="takeaways">
+      <h2>Key takeaways</h2>
+      <ul>
+        <li>Alignment covers instruction following, truthfulness and policy compliance.</li>
+        <li>Prompt injection is an application-security problem; enforce least privilege.</li>
+        <li>Bias and privacy risks require measurement, documentation and data minimization.</li>
+        <li>Use defense in depth: training, filters, permissions, validation and monitoring.</li>
+      </ul>
+    </div>
+
+    <p class="terms">Terms: <a href="../glossary.html#hallucination">hallucination</a>,
+    <a href="../glossary.html#data-leakage">data leakage</a>,
+    <a href="../glossary.html#observability">observability</a></p>
+
+    <div id="lecture-footer"></div>
+  </article>
+
+  <footer>qwazisigm · AI lecture 19 · <a href="../index.html">home</a></footer>
+</div>
+<script src="../assets/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lecture 17 · Multimodal Models — qwazisigm</title>
+<link rel="icon" href="../assets/cat.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-course="ai" data-n="17">
+<div class="wrap">
+  <div id="site-header"></div>
+  <div id="site-crumbs"></div>
+
+  <article class="lecture">
+    <p class="kicker">AI · Lecture 17</p>
+    <h1>Multimodal Models</h1>
+    <p class="lead">Multimodal models connect text with images, audio or video. The central problem is
+    representation: how do you put a picture and a sentence into the same vector space so a model can
+    reason across them?</p>
+
+    <h2>Why it matters</h2>
+    <p>Most real data is not plain text. Screenshots, PDFs, charts, product photos, audio and video
+    carry information that a text-only model cannot see. Multimodal systems are how AI enters those
+    workflows.</p>
+
+    <h2>Contrastive alignment: CLIP</h2>
+    <p>CLIP trains an image encoder and a text encoder on pairs of images and captions. Matching
+    pairs are pulled together; non-matching pairs are pushed apart. After training, a sentence can
+    retrieve images and an image can be classified by comparing it with text prompts.</p>
+    <p>The loss is contrastive: for each image, the correct caption should score higher than all
+    other captions in the batch. This learns a shared space without ever generating text.</p>
+
+    <h2>Vision-language models</h2>
+    <p>A common architecture has three parts: a vision encoder, a projector and a language model.
+    The encoder turns an image into a grid of features; the projector maps them into the language
+    model's embedding space; the model then attends to these “image tokens” alongside text tokens.</p>
+    <table>
+      <tr><th>Part</th><th>Job</th><th>Typical choice</th></tr>
+      <tr><td>Vision encoder</td><td>extract visual features</td><td>ViT, ConvNeXt</td></tr>
+      <tr><td>Projector</td><td>map features to language space</td><td>MLP or cross-attention</td></tr>
+      <tr><td>Language model</td><td>reason and generate</td><td>decoder-only transformer</td></tr>
+    </table>
+    <p>Training usually happens in stages: align the projector, then instruction-tune on
+    image–text conversations. Some models train the vision encoder too; others freeze it to save
+    compute.</p>
+
+    <h3>Images as tokens</h3>
+    <p>A 336×336 image might become hundreds of patch tokens. High resolution means more tokens,
+    more compute and a longer context. Techniques such as dynamic resolution, patch merging and
+    cropping trade detail against cost.</p>
+
+    <h2>Audio and video</h2>
+    <p>Audio is often converted to spectrograms or discrete tokens. Video adds a time dimension:
+    sampling frames, encoding each frame and aggregating them, or using a video-specific encoder.
+    The main challenges are context length and temporal reasoning.</p>
+
+    <div class="note"><b>Counting and spatial reasoning:</b> multimodal models can describe a scene
+    fluently and still miscount objects or confuse left and right. Evaluate the specific capability
+    you need; “looks impressive” is not a metric.</div>
+
+    <h2>Common mistakes</h2>
+    <ul>
+      <li><b>Assuming OCR is solved.</b> Small text, tables and handwriting still fail.</li>
+      <li><b>Ignoring image resolution.</b> Downscaling can erase the detail the task depends on.</li>
+      <li><b>Trusting visual claims without grounding.</b> Ask for coordinates, crops or a second check.</li>
+      <li><b>Using a general model for a specialized task.</b> Domain-specific fine-tuning often wins.</li>
+    </ul>
+
+    <div class="takeaways">
+      <h2>Key takeaways</h2>
+      <ul>
+        <li>CLIP aligns images and text in a shared vector space using contrastive learning.</li>
+        <li>Vision-language models feed image tokens into a language model through a projector.</li>
+        <li>Resolution and frame count directly drive context length and cost.</li>
+        <li>Evaluate counting, OCR and spatial reasoning separately from general description.</li>
+      </ul>
+    </div>
+
+    <p class="terms">Terms: <a href="../glossary.html#multimodal-model">multimodal model</a>,
+    <a href="../glossary.html#embedding">embedding</a>,
+    <a href="../glossary.html#token">token</a></p>
+
+    <div id="lecture-footer"></div>
+  </article>
+
+  <footer>qwazisigm · AI lecture 17 · <a href="../index.html">home</a></footer>
+</div>
+<script src="../assets/site.js"></script>
+</body>
+</html>

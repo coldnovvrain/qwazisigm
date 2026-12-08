@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lecture 14 · Git Internals — qwazisigm</title>
+<link rel="icon" href="../assets/cat.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-course="programming" data-n="14">
+<div class="wrap">
+  <div id="site-header"></div>
+  <div id="site-crumbs"></div>
+
+  <article class="lecture">
+    <p class="kicker">Programming · Lecture 14</p>
+    <h1>Git Internals</h1>
+    <p class="lead">Git is not a list of file diffs. It is a content-addressed object database plus
+    references that point into it. Once that clicks, every command stops being magic.</p>
+
+    <h2>Why it matters</h2>
+    <p>Rebase, reset, cherry-pick and reflog are confusing only if you think of commits as mutable
+    snapshots. Understanding objects and refs makes recovery from mistakes straightforward and
+    branching obviously cheap.</p>
+
+    <h2>The object model</h2>
+    <p>Everything is stored as an object named by the SHA-1 (or SHA-256) hash of its content:</p>
+    <ul>
+      <li><b>Blob:</b> file content, without a filename.</li>
+      <li><b>Tree:</b> a directory listing: names, modes and object ids.</li>
+      <li><b>Commit:</b> a tree, parent commits, author, message and timestamp.</li>
+      <li><b>Tag:</b> an annotated pointer with a message.</li>
+    </ul>
+    <p>A commit is a snapshot of the whole tree, not a diff. Diffs are computed on demand. Because
+    identical content has the same hash, Git stores it once.</p>
+
+    <h2>Refs, HEAD and the index</h2>
+    <p>A branch is just a file containing a commit hash. <code>HEAD</code> points to the current
+    branch (or directly to a commit in detached HEAD state). The index (staging area) is a prepared
+    tree for the next commit.</p>
+    <p>Three states: working tree (files), index (staged), repository (committed). <code>git status</code>
+    compares all three. <code>git add</code> updates the index; <code>git commit</code> writes a
+    commit object and moves the branch ref.</p>
+
+<pre><code>git cat-file -t HEAD      # commit
+git cat-file -p HEAD      # tree, parent, author, message
+git rev-parse HEAD        # hash</code></pre>
+
+    <h2>Merge and rebase</h2>
+    <p>A merge commit has two parents and preserves history as it happened. A fast-forward merge just
+    moves the branch pointer when there is no divergence. A three-way merge compares both tips with the
+    common ancestor and combines changes.</p>
+    <p>Rebase replays commits on a new base, creating new commits with new hashes. It produces a linear
+    history but rewrites identity. Never rebase commits that other people already depend on unless you
+    coordinate.</p>
+    <table>
+      <tr><th>Situation</th><th>Use</th></tr>
+      <tr><td>Shared branch integration</td><td>merge</td></tr>
+      <tr><td>Cleaning local history before push</td><td>rebase</td></tr>
+      <tr><td>Undoing a public commit</td><td>revert (creates a new commit)</td></tr>
+      <tr><td>Moving a local branch</td><td>reset</td></tr>
+    </table>
+
+    <h3>Detached HEAD and reflog</h3>
+    <p>Checking out a commit directly puts you in detached HEAD. New commits are not on a branch and
+    can be lost when you switch away. Create a branch if you want to keep them.</p>
+    <p>The reflog records where HEAD and branches pointed. <code>git reflog</code> plus
+    <code>git reset --hard &lt;hash&gt;</code> recovers most “lost” work. Reflog is local; it is not
+    pushed.</p>
+
+    <h2>Storage and maintenance</h2>
+    <p>Loose objects are compressed files. <code>git gc</code> packs them into packfiles and prunes
+    unreachable objects after a grace period. Shallow and partial clones reduce download size.</p>
+
+    <div class="note"><b>Commit hashes are content addresses:</b> changing the message, author or
+    parent produces a different hash. That is why rebase “changes history” even if the code is the
+    same.</div>
+
+    <h2>Common mistakes</h2>
+    <ul>
+      <li><b>Committing secrets.</b> Rewriting history does not remove copies from forks, caches or CI logs.</li>
+      <li><b>Rebasing shared branches.</b> Everyone else's history diverges.</li>
+      <li><b>Using <code>reset --hard</code> without checking.</b> Uncommitted work is gone.</li>
+      <li><b>Ignoring the index.</b> Staging is a separate step, not automatic.</li>
+    </ul>
+
+    <div class="takeaways">
+      <h2>Key takeaways</h2>
+      <ul>
+        <li>Git stores blobs, trees and commits by content hash.</li>
+        <li>Branches are movable refs; HEAD points to the current one.</li>
+        <li>Merge preserves history; rebase rewrites it.</li>
+        <li>The reflog is the recovery tool for most local mistakes.</li>
+      </ul>
+    </div>
+
+    <p class="terms">Terms: <a href="../glossary.html#git-rebase">rebase</a>,
+    <a href="../glossary.html#detached-head">detached HEAD</a>,
+    <a href="../glossary.html#reflog">reflog</a></p>
+
+    <div id="lecture-footer"></div>
+  </article>
+
+  <footer>qwazisigm · programming lecture 14 · <a href="../index.html">home</a></footer>
+</div>
+<script src="../assets/site.js"></script>
+</body>
+</html>

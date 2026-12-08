@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lecture 15 · Retrieval-Augmented Generation — qwazisigm</title>
+<link rel="icon" href="../assets/cat.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-course="ai" data-n="15">
+<div class="wrap">
+  <div id="site-header"></div>
+  <div id="site-crumbs"></div>
+
+  <article class="lecture">
+    <p class="kicker">AI · Lecture 15</p>
+    <h1>Retrieval-Augmented Generation</h1>
+    <p class="lead">A language model only knows what is in its weights and its context. Retrieval
+    fixes the second part: find relevant documents, put them in the prompt, and ask the model to
+    answer with evidence.</p>
+
+    <h2>Why it matters</h2>
+    <p>Models have a knowledge cutoff, cannot see private files and forget everything between calls.
+    RAG gives them fresh, access-controlled knowledge without retraining. It is the default pattern
+    for documentation search, internal assistants and customer support.</p>
+
+    <h2>The pipeline</h2>
+    <ol>
+      <li><b>Ingest.</b> Collect documents, clean them, keep metadata such as source, date and permissions.</li>
+      <li><b>Chunk.</b> Split documents into passages small enough to fit in context but large enough to be meaningful.</li>
+      <li><b>Embed.</b> Convert each chunk into a vector with an embedding model.</li>
+      <li><b>Index.</b> Store vectors and metadata in a searchable index.</li>
+      <li><b>Retrieve.</b> Embed the query and find the nearest chunks, optionally with keyword search and filters.</li>
+      <li><b>Rerank.</b> Score candidates with a stronger model and keep the best few.</li>
+      <li><b>Generate.</b> Put the selected passages into the prompt and require citations.</li>
+    </ol>
+
+    <h2>Chunking</h2>
+    <p>Chunking is where most RAG systems fail. Too small and a chunk lacks context; too large and
+    it wastes the prompt and hides the relevant sentence. Common choices are 200–800 tokens with
+    overlap of 10–20%.</p>
+    <p>Respect document structure: headings, paragraphs, code blocks and tables. A chunk that starts
+    in the middle of a table is often useless. Store the section title with the chunk so retrieval can
+    use it.</p>
+
+    <h2>Search and reranking</h2>
+    <p>Vector search finds semantic matches; keyword search finds exact names, error codes and
+    identifiers. Hybrid search combines both. Metadata filters enforce permissions and dates before
+    similarity is even considered.</p>
+    <table>
+      <tr><th>Index</th><th>Idea</th><th>Trade-off</th></tr>
+      <tr><td>Flat</td><td>compare with every vector</td><td>exact, slow at scale</td></tr>
+      <tr><td>HNSW</td><td>graph of near neighbors</td><td>fast, approximate</td></tr>
+      <tr><td>IVF</td><td>cluster vectors, search nearby clusters</td><td>fast, needs tuning</td></tr>
+    </table>
+    <p>Retrieve more candidates than you need, then rerank. A cross-encoder that reads query and
+    passage together is slower but much more accurate than dot products alone.</p>
+
+    <div class="note"><b>Citations are a feature:</b> ask the model to answer only from the provided
+    passages and to quote the source. If the answer is not in the passages, it should say so. This is
+    more reliable than asking it to “be accurate”.</div>
+
+    <h2>Evaluating RAG</h2>
+    <ul>
+      <li><b>Retrieval recall:</b> did the right passage appear in the top k?</li>
+      <li><b>Answer faithfulness:</b> is every claim supported by the retrieved text?</li>
+      <li><b>Answer relevance:</b> does it actually answer the question?</li>
+      <li><b>Refusal quality:</b> does it admit when the context is insufficient?</li>
+    </ul>
+    <p>Evaluate retrieval separately from generation. If the right passage was never retrieved, no
+    prompt can save the answer.</p>
+
+    <h2>Common mistakes</h2>
+    <ul>
+      <li><b>Dumping too many chunks.</b> Irrelevant text distracts the model and increases cost.</li>
+      <li><b>Ignoring permissions.</b> Retrieval must never surface documents the user cannot access.</li>
+      <li><b>No reranking.</b> Top vector matches are often semantically close but not answer-bearing.</li>
+      <li><b>No “I don't know”.</b> Without an escape hatch, the model invents an answer.</li>
+    </ul>
+
+    <div class="takeaways">
+      <h2>Key takeaways</h2>
+      <ul>
+        <li>RAG adds external knowledge without changing model weights.</li>
+        <li>Chunking, hybrid search and reranking determine answer quality.</li>
+        <li>Require citations and an explicit refusal path.</li>
+        <li>Evaluate retrieval and generation separately.</li>
+      </ul>
+    </div>
+
+    <p class="terms">Terms: <a href="../glossary.html#rag">RAG</a>,
+    <a href="../glossary.html#embedding">embedding</a>,
+    <a href="../glossary.html#hallucination">hallucination</a></p>
+
+    <div id="lecture-footer"></div>
+  </article>
+
+  <footer>qwazisigm · AI lecture 15 · <a href="../index.html">home</a></footer>
+</div>
+<script src="../assets/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lecture 20 · Production Operations — qwazisigm</title>
+<link rel="icon" href="../assets/cat.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-course="programming" data-n="20">
+<div class="wrap">
+  <div id="site-header"></div>
+  <div id="site-crumbs"></div>
+
+  <article class="lecture">
+    <p class="kicker">Programming · Lecture 20</p>
+    <h1>Production Operations</h1>
+    <p class="lead">Production is where software meets reality: real traffic, real failures, real
+    money. Operations is the discipline of detecting problems, limiting damage and learning from
+    incidents.</p>
+
+    <h2>Why it matters</h2>
+    <p>A system that is fast in a benchmark but cannot be deployed safely, observed or rolled back is
+    not production-ready. Most outages are caused by ordinary changes, not exotic attacks: a config
+    typo, a missing index, a dependency update, a traffic spike.</p>
+
+    <h2>Deployment</h2>
+    <p>Automate builds and deployments. A deployment should be repeatable, identifiable by version and
+    reversible. Use immutable artifacts: build once, promote the same artifact through environments.</p>
+    <ul>
+      <li><b>Feature flags</b> separate deploy from release.</li>
+      <li><b>Canary releases</b> expose a small percentage of traffic first.</li>
+      <li><b>Blue-green</b> switches between two environments for instant rollback.</li>
+      <li><b>Rolling updates</b> replace instances gradually, with health checks.</li>
+    </ul>
+    <p>Database migrations deserve their own plan: expand, migrate data, switch reads/writes, then
+    remove the old path. Never make a breaking schema change in the same step as a code deploy.</p>
+
+    <h2>Observability</h2>
+    <p>Logs, metrics and traces answer different questions:</p>
+    <table>
+      <tr><th>Signal</th><th>Question</th></tr>
+      <tr><td>Logs</td><td>What exactly happened for this request?</td></tr>
+      <tr><td>Metrics</td><td>How is the system behaving over time?</td></tr>
+      <tr><td>Traces</td><td>Where did this request spend its time?</td></tr>
+    </table>
+    <p>Use structured logs with correlation IDs, RED metrics (rate, errors, duration) for services
+    and USE metrics (utilization, saturation, errors) for resources. Alert on symptoms users feel, not
+    on every CPU blip.</p>
+
+    <h2>SLOs and alerting</h2>
+    <p>An SLI is a measured indicator; an SLO is its target; an SLA is a contract. A 99.9% availability
+    target allows about 43 minutes of downtime per month. Error budgets make the trade-off explicit:
+    if you are within budget, ship; if not, stabilize.</p>
+    <p>Good alerts are actionable, urgent and rare. A page should mean “a human must act now”. Everything
+    else belongs in a dashboard or a ticket.</p>
+
+    <h2>Incidents</h2>
+    <p>During an incident: assign an incident commander, communicate status, mitigate first and
+    diagnose later. Keep a timeline. Prefer rollback over clever fixes under pressure.</p>
+    <p>Afterward, write a blameless postmortem: impact, timeline, contributing causes and concrete
+    follow-ups with owners. The goal is systemic improvement, not a culprit.</p>
+
+    <h3>Capacity and recovery</h3>
+    <p>Know your limits: connections, queue depth, disk, memory and downstream quotas. Load-test with
+    realistic traffic. Back up data, test restores and define recovery objectives (RTO/RPO). A backup
+    that has never been restored is a hope, not a plan.</p>
+
+    <div class="note"><b>Runbooks:</b> write down the steps for the top failure modes — failover,
+    rollback, key rotation, queue drain. At 3 a.m., memory is not a reliable tool.</div>
+
+    <h2>Common mistakes</h2>
+    <ul>
+      <li><b>Alert fatigue.</b> Too many noisy alerts train people to ignore them.</li>
+      <li><b>No rollback path.</b> A bad deploy becomes a long outage.</li>
+      <li><b>Unmonitored dependencies.</b> The database, DNS or payment provider fails silently.</li>
+      <li><b>No postmortem follow-through.</b> The same incident repeats.</li>
+    </ul>
+
+    <div class="takeaways">
+      <h2>Key takeaways</h2>
+      <ul>
+        <li>Deploy repeatably, identify versions and keep rollback fast.</li>
+        <li>Logs, metrics and traces answer different questions; use all three.</li>
+        <li>Alert on user-visible symptoms and track SLOs with error budgets.</li>
+        <li>Mitigate first, diagnose second, and learn from blameless postmortems.</li>
+      </ul>
+    </div>
+
+    <p class="terms">Terms: <a href="../glossary.html#slo">SLO</a>,
+    <a href="../glossary.html#canary-release">canary release</a>,
+    <a href="../glossary.html#postmortem">postmortem</a></p>
+
+    <div id="lecture-footer"></div>
+  </article>
+
+  <footer>qwazisigm · programming lecture 20 · <a href="../index.html">home</a></footer>
+</div>
+<script src="../assets/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lecture 16 · Build Toolchains and Linking — qwazisigm</title>
+<link rel="icon" href="../assets/cat.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-course="programming" data-n="16">
+<div class="wrap">
+  <div id="site-header"></div>
+  <div id="site-crumbs"></div>
+
+  <article class="lecture">
+    <p class="kicker">Programming · Lecture 16</p>
+    <h1>Build Toolchains and Linking</h1>
+    <p class="lead">The compiler turns one source file into an object file. The linker decides how
+    those pieces fit together and where every symbol lives. Most “undefined reference” errors live at
+    that boundary.</p>
+
+    <h2>Why it matters</h2>
+    <p>Builds fail for reasons that have nothing to do with syntax: missing libraries, wrong order on
+    the command line, ABI mismatches, stale object files. Understanding the toolchain turns a wall of
+    linker output into a specific fix.</p>
+
+    <h2>The pipeline</h2>
+    <ol>
+      <li><b>Preprocess:</b> expand includes and macros.</li>
+      <li><b>Compile:</b> produce assembly for the target architecture.</li>
+      <li><b>Assemble:</b> produce an object file with machine code and a symbol table.</li>
+      <li><b>Link:</b> combine objects and libraries, resolve symbols, apply relocations.</li>
+    </ol>
+    <p>An object file has sections: <code>.text</code> for code, <code>.data</code> for initialized
+    globals, <code>.bss</code> for zero-initialized globals, plus debug and relocation sections.</p>
+
+    <h2>Symbols and libraries</h2>
+    <p>A symbol is a name with an address or an unresolved reference. The linker matches definitions
+    to uses. A static library (<code>.a</code>) is an archive of object files; the linker pulls in only
+    the members that resolve needed symbols. A shared library (<code>.so</code>, <code>.dll</code>) is
+    loaded at runtime and can be shared between processes.</p>
+<pre><code>gcc -c util.c -o util.o
+ar rcs libutil.a util.o
+gcc main.o -L. -lutil -o app</code></pre>
+    <p>Order matters for static libraries: a library must appear after the object that needs it.
+    With shared libraries, the dynamic loader must find the library at runtime.</p>
+
+    <h2>Relocation and position independence</h2>
+    <p>Compiled code often contains placeholders for addresses. The linker fills them in based on the
+    final layout. Position-independent code (PIC) uses relative addressing so a shared library can be
+    loaded anywhere; it relies on a global offset table and a procedure linkage table.</p>
+    <p>On embedded targets, a linker script defines memory regions and where sections go:
+    <code>.text</code> in flash, <code>.data</code> copied to RAM, <code>.bss</code> zeroed. A wrong
+    script produces a binary that does not boot.</p>
+
+    <h2>Build systems</h2>
+    <p>Make describes targets and dependencies; it rebuilds only what changed. CMake generates build
+    files for different platforms. Modern build tools add caching, sandboxing and remote execution.</p>
+    <p>Dependency management is part of the build: lockfiles pin versions, and a reproducible build
+    produces the same output from the same inputs. Without that, “it built yesterday” is not
+    reproducible.</p>
+
+    <div class="note"><b>Read the first error, not the last:</b> a missing header often produces
+    hundreds of follow-on errors. Fix the first real failure and rebuild.</div>
+
+    <h2>Common mistakes</h2>
+    <ul>
+      <li><b>Wrong library order.</b> The linker is single-pass for static archives.</li>
+      <li><b>Mixing ABIs.</b> Different compilers, flags or C++ runtimes produce incompatible objects.</li>
+      <li><b>Stale incremental builds.</b> Missing dependencies leave old objects in place.</li>
+      <li><b>Hard-coded absolute paths.</b> The build works only on one machine.</li>
+    </ul>
+
+    <div class="takeaways">
+      <h2>Key takeaways</h2>
+      <ul>
+        <li>Compilation produces objects; linking resolves symbols and relocates addresses.</li>
+        <li>Static libraries are pulled in selectively; shared libraries are loaded at runtime.</li>
+        <li>PIC enables shared libraries to load at any address.</li>
+        <li>Reproducible builds require pinned dependencies and deterministic inputs.</li>
+      </ul>
+    </div>
+
+    <p class="terms">Terms: <a href="../glossary.html#relocation">relocation</a>,
+    <a href="../glossary.html#position-independent-code">position-independent code</a>,
+    <a href="../glossary.html#lockfile">lockfile</a></p>
+
+    <div id="lecture-footer"></div>
+  </article>
+
+  <footer>qwazisigm · programming lecture 16 · <a href="../index.html">home</a></footer>
+</div>
+<script src="../assets/site.js"></script>
+</body>
+</html>

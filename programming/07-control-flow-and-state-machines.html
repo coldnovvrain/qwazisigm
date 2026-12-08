@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lecture 07 · Control Flow and State Machines — qwazisigm</title>
+<link rel="icon" href="../assets/cat.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-course="programming" data-n="7">
+<div class="wrap">
+  <div id="site-header"></div>
+  <div id="site-crumbs"></div>
+
+  <article class="lecture">
+    <p class="kicker">Programming · Lecture 07</p>
+    <h1>Control Flow and State Machines</h1>
+    <p class="lead">Most complicated <code>if</code> chains are a state machine in disguise. Naming
+    the states and transitions turns tangled logic into a table you can test.</p>
+
+    <h2>Why it matters</h2>
+    <p>Protocols, UI flows, parsers, order processing and device drivers all react to events over
+    time. Without an explicit state model, edge cases appear as scattered flags and nested
+    conditionals that nobody can reason about.</p>
+
+    <h2>Keep control flow flat</h2>
+    <p>Prefer guard clauses and early returns over deep nesting:</p>
+<pre><code>if (!user) return error("no user");
+if (!user.active) return error("inactive");
+if (!order.valid) return error("invalid order");
+process(order);</code></pre>
+    <p>Each branch states one reason to stop. The happy path stays at the left margin. A function that
+    is 80 lines deep in nesting is usually doing several jobs.</p>
+
+    <h2>State machines</h2>
+    <p>A finite state machine has a finite set of states, a set of events and a transition function:
+    <code>(state, event) → next state + action</code>. The model forces you to decide what happens for
+    every combination, including invalid ones.</p>
+    <table>
+      <tr><th>State</th><th>Event</th><th>Next state</th><th>Action</th></tr>
+      <tr><td>idle</td><td>start</td><td>running</td><td>open resources</td></tr>
+      <tr><td>running</td><td>pause</td><td>paused</td><td>save progress</td></tr>
+      <tr><td>paused</td><td>resume</td><td>running</td><td>restore context</td></tr>
+      <tr><td>running</td><td>stop</td><td>idle</td><td>release resources</td></tr>
+    </table>
+
+<pre><code>typedef enum { IDLE, RUNNING, PAUSED } State;
+
+State step(State state, Event event) {
+    switch (state) {
+    case IDLE:
+        return event == START ? RUNNING : IDLE;
+    case RUNNING:
+        if (event == PAUSE) return PAUSED;
+        if (event == STOP)  return IDLE;
+        return RUNNING;
+    case PAUSED:
+        if (event == RESUME) return RUNNING;
+        if (event == STOP)   return IDLE;
+        return PAUSED;
+    }
+    return IDLE;
+}</code></pre>
+
+    <h3>Why not boolean flags?</h3>
+    <p>Flags like <code>isRunning</code>, <code>isPaused</code> and <code>isStopped</code> can
+    contradict each other. A single enum makes invalid states unrepresentable. If a combination is
+    impossible, the type should not allow it.</p>
+
+    <h2>Loops and termination</h2>
+    <p>Every loop needs an obvious termination argument. <code>while (true)</code> is acceptable only
+    when there is a clear <code>break</code>, cancellation or timeout. In concurrent or networked
+    code, “it will eventually stop” is not a guarantee.</p>
+    <p>Off-by-one errors cluster at boundaries: <code>&lt;</code> vs <code>&lt;=</code>, empty
+    collections, the last element and the “one past the end” position. Test those explicitly.</p>
+
+    <div class="note"><b>State machines scale:</b> for complex protocols, store transitions in a table
+    or generate them from a specification. Then add a test that every state handles every event,
+    including the invalid ones.</div>
+
+    <h2>Common mistakes</h2>
+    <ul>
+      <li><b>Hidden state in booleans.</b> Contradictory flags create impossible behavior.</li>
+      <li><b>Missing default cases.</b> Unhandled events fall through silently.</li>
+      <li><b>Actions mixed with transitions.</b> Side effects become hard to test; separate decision from execution.</li>
+      <li><b>Unbounded loops.</b> No timeout or cancellation path.</li>
+    </ul>
+
+    <div class="takeaways">
+      <h2>Key takeaways</h2>
+      <ul>
+        <li>Flat control flow with guard clauses is easier to read and test.</li>
+        <li>A state machine names states, events and transitions explicitly.</li>
+        <li>Enums prevent contradictory boolean flags.</li>
+        <li>Every loop needs a termination argument and boundary tests.</li>
+      </ul>
+    </div>
+
+    <p class="terms">Terms: <a href="../glossary.html#flaky-test">flaky test</a>,
+    <a href="../glossary.html#race-condition">race condition</a>,
+    <a href="../glossary.html#observability">observability</a></p>
+
+    <div id="lecture-footer"></div>
+  </article>
+
+  <footer>qwazisigm · programming lecture 07 · <a href="../index.html">home</a></footer>
+</div>
+<script src="../assets/site.js"></script>
+</body>
+</html>

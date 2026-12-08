@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lecture 03 · Neurons and Multilayer Networks — qwazisigm</title>
+<link rel="icon" href="../assets/cat.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-course="ai" data-n="3">
+<div class="wrap">
+  <div id="site-header"></div>
+  <div id="site-crumbs"></div>
+
+  <article class="lecture">
+    <p class="kicker">AI · Lecture 03</p>
+    <h1>Neurons and Multilayer Networks</h1>
+    <p class="lead">A neuron is a weighted sum followed by a nonlinearity. A network is a stack of
+    those neurons. The simplicity is the point: almost every modern architecture is a clever
+    arrangement of this one operation.</p>
+
+    <h2>Why it matters</h2>
+    <p>Transformers and convolutional networks look intimidating, but they are built from the same
+    primitive: a linear transformation plus a nonlinear activation. If you understand one layer,
+    you can read the rest of the architecture as wiring.</p>
+
+    <h2>One neuron</h2>
+    <p>A neuron receives an input vector <code>x</code>, computes a weighted sum and adds a bias:</p>
+    <p><code>z = w₁x₁ + w₂x₂ + … + wₙxₙ + b</code>.</p>
+    <p>Then it applies an activation <code>a = f(z)</code>. Without <code>f</code>, stacking layers
+    is pointless, because a composition of linear functions is still linear:
+    <code>W₂(W₁x) = (W₂W₁)x</code>. Nonlinearity is what lets a network bend decision boundaries.</p>
+
+    <h3>Activation functions</h3>
+    <table>
+      <tr><th>Function</th><th>Shape</th><th>Typical use</th></tr>
+      <tr><td>ReLU</td><td><code>max(0, z)</code></td><td>hidden layers in most networks</td></tr>
+      <tr><td>GELU</td><td>smooth, Gaussian-like</td><td>transformers</td></tr>
+      <tr><td>Sigmoid</td><td>squashes to (0, 1)</td><td>binary probability</td></tr>
+      <tr><td>Tanh</td><td>squashes to (−1, 1)</td><td>recurrent networks, older models</td></tr>
+      <tr><td>Softmax</td><td>normalizes a vector to sum to 1</td><td>multi-class output</td></tr>
+    </table>
+    <p>ReLU is cheap and does not saturate for positive inputs, which helps deep networks train.
+    Its weakness is the “dead neuron”: if a unit only ever receives negative inputs, its gradient is
+    zero and it stops learning. Leaky ReLU and GELU reduce that risk.</p>
+
+    <h2>From neuron to layer</h2>
+    <p>A layer computes many neurons at once: <code>H = f(XW + b)</code>. Each column of
+    <code>W</code> is one neuron's weights. The number of columns is the layer width; the number of
+    stacked layers is the depth.</p>
+<pre><code>import torch
+from torch import nn
+
+model = nn.Sequential(
+    nn.Linear(784, 256),
+    nn.ReLU(),
+    nn.Linear(256, 64),
+    nn.ReLU(),
+    nn.Linear(64, 10)
+)</code></pre>
+    <p>Parameter count: <code>784·256 + 256 + 256·64 + 64 + 64·10 + 10 = 217 146</code>. The first
+    layer usually dominates because the input is large.</p>
+
+    <h2>Depth, width and representation</h2>
+    <p>Width gives a layer more features to work with. Depth lets the network compose features:
+    edges become shapes, shapes become parts, parts become objects. In practice, depth is powerful
+    but harder to train; residual connections and normalization make very deep networks possible.</p>
+    <p>The universal approximation theorem says a wide enough one-hidden-layer network can approximate
+    a broad class of functions. It says nothing about whether gradient descent will find the right
+    weights, how much data is needed, or whether the result generalizes. Architecture is not a
+    substitute for data and training.</p>
+
+    <div class="note"><b>Output layer matters:</b> use raw logits with cross-entropy for multi-class
+    classification, a single logit with binary cross-entropy for two classes, and no activation for
+    regression. Putting softmax before cross-entropy is a common double-normalization bug.</div>
+
+    <h2>Common mistakes</h2>
+    <ul>
+      <li><b>No activation between linear layers.</b> The network collapses into one linear map.</li>
+      <li><b>Wrong loss/activation pairing.</b> Softmax + cross-entropy expects logits; sigmoid + BCE expects one logit.</li>
+      <li><b>Too much width for the data.</b> A huge first layer memorizes noise and trains slowly.</li>
+      <li><b>Dead ReLUs.</b> A learning rate that is too high can kill many units at once.</li>
+    </ul>
+
+    <div class="takeaways">
+      <h2>Key takeaways</h2>
+      <ul>
+        <li>A neuron is a dot product plus a bias plus a nonlinearity.</li>
+        <li>Stacking linear layers without activations is still a linear model.</li>
+        <li>Width and depth trade off capacity against training difficulty and data requirements.</li>
+        <li>Match the output activation and loss to the task.</li>
+      </ul>
+    </div>
+
+    <p class="terms">Terms: <a href="../glossary.html#gradient">gradient</a>,
+    <a href="../glossary.html#overfitting">overfitting</a>,
+    <a href="../glossary.html#softmax">softmax</a></p>
+
+    <div id="lecture-footer"></div>
+  </article>
+
+  <footer>qwazisigm · AI lecture 03 · <a href="../index.html">home</a></footer>
+</div>
+<script src="../assets/site.js"></script>
+</body>
+</html>

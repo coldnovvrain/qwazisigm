@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lecture 12 · Language Modeling and Pretraining — qwazisigm</title>
+<link rel="icon" href="../assets/cat.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-course="ai" data-n="12">
+<div class="wrap">
+  <div id="site-header"></div>
+  <div id="site-crumbs"></div>
+
+  <article class="lecture">
+    <p class="kicker">AI · Lecture 12</p>
+    <h1>Language Modeling and Pretraining</h1>
+    <p class="lead">A large language model is trained on one deceptively simple task: predict the next
+    token. Pretraining turns that objective into general-purpose representations of language, code
+    and facts.</p>
+
+    <h2>Why it matters</h2>
+    <p>Almost every capability of a modern model starts from next-token prediction at scale. The
+    objective explains both the strengths — fluency, in-context learning — and the weaknesses —
+    plausible fabrication and no built-in fact database.</p>
+
+    <h2>The objective</h2>
+    <p>Given tokens <code>x₁…xₜ</code>, the model predicts a distribution over the next token. The
+    loss is the negative log-likelihood of the correct next token, averaged over positions:</p>
+    <p><code>L = −(1/T) Σ log p(xₜ | x&lt;ₜ)</code>.</p>
+    <p>During training the whole sequence is processed in parallel with a causal mask, so every
+    position contributes a training signal. At inference the model generates one token at a time,
+    appending each prediction to the context.</p>
+
+    <h2>Data and scale</h2>
+    <p>Pretraining data is a mixture of web pages, books, code, academic text and curated sources.
+    Quality filtering, deduplication and contamination checks matter more than raw volume. A smaller,
+    cleaner corpus often beats a larger noisy one.</p>
+    <p>Scaling laws describe how loss falls as parameters, data and compute grow. The Chinchilla
+    result suggested roughly 20 training tokens per parameter for compute-optimal training. In
+    practice, models are often trained on far more tokens because smaller models are cheaper to
+    serve.</p>
+    <table>
+      <tr><th>Resource</th><th>What it buys</th><th>What it costs</th></tr>
+      <tr><td>Parameters</td><td>capacity to represent patterns</td><td>memory and inference compute</td></tr>
+      <tr><td>Data</td><td>coverage and robustness</td><td>curation, storage, training time</td></tr>
+      <tr><td>Compute</td><td>more optimization steps</td><td>money, energy, time</td></tr>
+    </table>
+
+    <h2>Training stability</h2>
+    <ul>
+      <li><b>AdamW</b> with decoupled weight decay is standard.</li>
+      <li><b>Warmup</b> prevents early divergence when gradients are large.</li>
+      <li><b>Gradient clipping</b> keeps rare spikes from destroying the weights.</li>
+      <li><b>Mixed precision</b> speeds up training but needs loss scaling to avoid underflow.</li>
+      <li><b>Checkpointing</b> is non-negotiable at scale; hardware fails.</li>
+    </ul>
+
+    <h3>Perplexity</h3>
+    <p>Perplexity is <code>exp(cross-entropy)</code>. Lower is better, but it is only comparable
+    across models with the same tokenizer and evaluation corpus. A perplexity improvement does not
+    automatically mean better answers.</p>
+
+    <div class="note"><b>Contamination:</b> if benchmark questions appear in pretraining data, the
+    score measures memorization, not ability. Build private evals and check for overlap.</div>
+
+    <h2>Common mistakes</h2>
+    <ul>
+      <li><b>Optimizing only for loss.</b> A model can be fluent and still fail the actual task.</li>
+      <li><b>Ignoring tokenizer effects.</b> Perplexity and cost are tied to the vocabulary.</li>
+      <li><b>Training on unfiltered web text.</b> Duplicates, spam and toxic content leak into behavior.</li>
+      <li><b>Believing scaling removes the need for evaluation.</b> Capabilities and failure modes both change with scale.</li>
+    </ul>
+
+    <div class="takeaways">
+      <h2>Key takeaways</h2>
+      <ul>
+        <li>Pretraining is self-supervised next-token prediction over a large, curated corpus.</li>
+        <li>Parameters, data and compute trade off against each other; scaling laws guide budgets.</li>
+        <li>Stability tricks — warmup, clipping, mixed precision — are part of the algorithm.</li>
+        <li>Loss and perplexity are proxies; task evaluation is the real test.</li>
+      </ul>
+    </div>
+
+    <p class="terms">Terms: <a href="../glossary.html#token">token</a>,
+    <a href="../glossary.html#cross-entropy">cross-entropy</a>,
+    <a href="../glossary.html#data-leakage">data leakage</a></p>
+
+    <div id="lecture-footer"></div>
+  </article>
+
+  <footer>qwazisigm · AI lecture 12 · <a href="../index.html">home</a></footer>
+</div>
+<script src="../assets/site.js"></script>
+</body>
+</html>

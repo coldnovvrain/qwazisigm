@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lecture 08 · Convolutional Neural Networks — qwazisigm</title>
+<link rel="icon" href="../assets/cat.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-course="ai" data-n="8">
+<div class="wrap">
+  <div id="site-header"></div>
+  <div id="site-crumbs"></div>
+
+  <article class="lecture">
+    <p class="kicker">AI · Lecture 08</p>
+    <h1>Convolutional Neural Networks</h1>
+    <p class="lead">Images are not bags of independent pixels. Nearby pixels form edges, edges form
+    shapes, and shapes form objects. Convolutional networks bake that structure into the
+    architecture.</p>
+
+    <h2>Why it matters</h2>
+    <p>A fully connected layer on a 224×224 RGB image already has 150,000 inputs per neuron. It
+    ignores spatial structure and needs enormous data to learn simple edges. Convolution shares
+    weights across positions and learns local patterns efficiently.</p>
+
+    <h2>How convolution works</h2>
+    <p>A small kernel — usually 3×3 or 5×5 — slides across the input. At each position it computes a
+    dot product between the kernel and the patch underneath, producing one output value. The same
+    kernel is reused at every position, which is weight sharing.</p>
+    <p>Output size: <code>(W − K + 2P) / S + 1</code>, where W is input width, K is kernel size, P is
+    padding and S is stride. A 32×32 input with a 3×3 kernel, padding 1 and stride 1 stays 32×32.</p>
+    <table>
+      <tr><th>Setting</th><th>Effect</th></tr>
+      <tr><td>Padding</td><td>keeps spatial size, preserves border information</td></tr>
+      <tr><td>Stride &gt; 1</td><td>downsamples and reduces compute</td></tr>
+      <tr><td>Channels</td><td>each output channel learns a different feature</td></tr>
+    </table>
+    <p>Parameter count for a convolution: <code>K·K·C_in·C_out + C_out</code>. A 3×3 layer from 3 to
+    32 channels has 896 parameters, not millions.</p>
+
+    <h2>Channels, pooling and receptive fields</h2>
+    <p>A color image has three input channels. Each convolution produces several feature maps. Early
+    layers detect edges and color blobs; deeper layers combine them into textures and object parts.</p>
+    <p>Pooling reduces spatial resolution. <code>MaxPool2d(2)</code> takes the maximum in each 2×2
+    window, halving width and height. The <b>receptive field</b> — the region of the input that
+    affects one unit — grows with depth, stride and pooling. Deep units see large parts of the image.</p>
+
+    <h2>ResNet and normalization</h2>
+    <p>Very deep plain networks are hard to train: gradients vanish and accuracy can degrade. A
+    residual block computes <code>y = f(x) + x</code>, so the network learns a correction instead of
+    the whole transformation. The skip connection also gives gradients a direct route backward.</p>
+    <p>BatchNorm stabilizes activations across a batch and allows higher learning rates. It is common
+    in vision but depends on batch size; LayerNorm is preferred when batches are small or sequences
+    vary in length.</p>
+
+<pre><code>import torch.nn as nn
+
+model = nn.Sequential(
+    nn.Conv2d(3, 32, 3, padding=1),
+    nn.BatchNorm2d(32),
+    nn.ReLU(),
+    nn.Conv2d(32, 32, 3, padding=1),
+    nn.ReLU(),
+    nn.MaxPool2d(2),
+    nn.Conv2d(32, 64, 3, padding=1),
+    nn.ReLU(),
+    nn.AdaptiveAvgPool2d(1),
+    nn.Flatten(),
+    nn.Linear(64, 10)
+)</code></pre>
+
+    <h3>Convolutions beyond images</h3>
+    <p>A 1D convolution slides a kernel along time or sensor samples. It is useful for audio,
+    vibration, ECG and other signals where local patterns matter. For tabular data, gradient-boosted
+    trees are often stronger than CNNs; use the architecture that matches the structure.</p>
+
+    <div class="note"><b>Data augmentation:</b> random crops, flips and color jitter are standard for
+    images. They encode invariances the task actually has. Flipping a digit or a medical scan can
+    change the label, so augmentation is task-specific.</div>
+
+    <h2>Common mistakes</h2>
+    <ul>
+      <li><b>Wrong output size.</b> Forgetting padding or stride when connecting layers.</li>
+      <li><b>Too much downsampling early.</b> Small objects disappear before deeper layers see them.</li>
+      <li><b>BatchNorm with tiny batches.</b> Statistics become noisy; use GroupNorm or LayerNorm.</li>
+      <li><b>Assuming a CNN is always best.</b> For small tabular datasets, trees often win.</li>
+    </ul>
+
+    <div class="takeaways">
+      <h2>Key takeaways</h2>
+      <ul>
+        <li>Convolution exploits locality and weight sharing, making vision models data-efficient.</li>
+        <li>Kernel size, stride and padding control output shape and receptive field.</li>
+        <li>Residual connections make very deep networks trainable.</li>
+        <li>1D convolutions are useful for signals, not just images.</li>
+      </ul>
+    </div>
+
+    <p class="terms">Terms: <a href="../glossary.html#cache-locality">cache locality</a>,
+    <a href="../glossary.html#overfitting">overfitting</a>,
+    <a href="../glossary.html#regularization">regularization</a></p>
+
+    <div id="lecture-footer"></div>
+  </article>
+
+  <footer>qwazisigm · AI lecture 08 · <a href="../index.html">home</a></footer>
+</div>
+<script src="../assets/site.js"></script>
+</body>
+</html>

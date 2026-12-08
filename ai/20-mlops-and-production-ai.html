@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lecture 20 · MLOps and Production AI — qwazisigm</title>
+<link rel="icon" href="../assets/cat.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-course="ai" data-n="20">
+<div class="wrap">
+  <div id="site-header"></div>
+  <div id="site-crumbs"></div>
+
+  <article class="lecture">
+    <p class="kicker">AI · Lecture 20</p>
+    <h1>MLOps and Production AI</h1>
+    <p class="lead">A model in a notebook is a prototype. A model in production is a system with data
+    pipelines, versioning, monitoring, rollback and a team that can explain why it behaved the way it
+    did.</p>
+
+    <h2>Why it matters</h2>
+    <p>Most AI projects fail after the model works. The world changes, data drifts, dependencies
+    break, costs explode and nobody can reproduce last month's result. MLOps is the discipline that
+    keeps a model useful over time.</p>
+
+    <h2>The lifecycle</h2>
+    <ol>
+      <li><b>Problem framing.</b> Define the decision, the metric and the cost of errors.</li>
+      <li><b>Data.</b> Collect, clean, label, version and document the dataset.</li>
+      <li><b>Training.</b> Track code, hyperparameters, data and environment for every run.</li>
+      <li><b>Evaluation.</b> Offline task evals, safety checks and regression suites.</li>
+      <li><b>Deployment.</b> Serve the model behind an API or batch job with a rollback path.</li>
+      <li><b>Monitoring.</b> Watch inputs, outputs, latency, cost and business outcomes.</li>
+      <li><b>Iteration.</b> Retrain or adjust when performance drifts.</li>
+    </ol>
+
+    <h2>Version everything</h2>
+    <table>
+      <tr><th>Artifact</th><th>Why version it</th></tr>
+      <tr><td>Dataset</td><td>to reproduce a model and audit changes</td></tr>
+      <tr><td>Code</td><td>to rebuild the pipeline</td></tr>
+      <tr><td>Environment</td><td>libraries and hardware change results</td></tr>
+      <tr><td>Model weights</td><td>to roll back and compare</td></tr>
+      <tr><td>Prompt / config</td><td>behavior depends on more than weights</td></tr>
+    </table>
+    <p>An experiment tracker records parameters, metrics and artifacts. A lockfile pins dependencies.
+    A model registry stores approved versions and their metadata.</p>
+
+    <h2>Deployment patterns</h2>
+    <ul>
+      <li><b>Batch:</b> score a large dataset on a schedule; simple and cheap.</li>
+      <li><b>Online API:</b> serve predictions per request; latency and availability matter.</li>
+      <li><b>Streaming:</b> process events continuously; ordering and backpressure matter.</li>
+      <li><b>Edge:</b> run on the device; memory, power and updates matter.</li>
+    </ul>
+    <p>Use canary or shadow deployments to compare a new model against the old one on real traffic
+    before switching fully. A shadow model receives the same input but its output is only logged.</p>
+
+    <h2>Monitoring and drift</h2>
+    <p>Models fail silently. Monitor four layers:</p>
+    <ul>
+      <li><b>System:</b> latency, errors, CPU, memory, cost.</li>
+      <li><b>Data:</b> missing values, schema changes, distribution shift.</li>
+      <li><b>Model:</b> prediction distribution, confidence, refusal rate.</li>
+      <li><b>Business:</b> conversion, retention, fraud loss, support tickets.</li>
+    </ul>
+    <p><b>Data drift</b> means inputs changed. <b>Concept drift</b> means the relationship between
+    inputs and targets changed. Either can degrade quality without any code change.</p>
+
+    <div class="note"><b>Feedback loops:</b> if the model's predictions influence the data it later
+    trains on, it can reinforce its own mistakes. Keep a holdout, randomize where possible and audit
+    labels produced by the system itself.</div>
+
+    <h2>Common mistakes</h2>
+    <ul>
+      <li><b>No baseline in production.</b> Keep the previous model or a simple rule as a reference.</li>
+      <li><b>Monitoring only uptime.</b> A service can be up and wrong.</li>
+      <li><b>No rollback.</b> Every deployment needs a fast way back.</li>
+      <li><b>Ignoring cost.</b> Inference and data transfer can dwarf training costs.</li>
+      <li><b>Unreproducible experiments.</b> If you cannot rebuild it, you cannot trust it.</li>
+    </ul>
+
+    <div class="takeaways">
+      <h2>Key takeaways</h2>
+      <ul>
+        <li>Production AI is a lifecycle, not a model file.</li>
+        <li>Version data, code, environment, weights and prompts together.</li>
+        <li>Deploy gradually and keep a rollback path.</li>
+        <li>Monitor system, data, model and business signals; drift is normal.</li>
+      </ul>
+    </div>
+
+    <p class="terms">Terms: <a href="../glossary.html#observability">observability</a>,
+    <a href="../glossary.html#feature-flag">feature flag</a>,
+    <a href="../glossary.html#canary-release">canary release</a></p>
+
+    <div id="lecture-footer"></div>
+  </article>
+
+  <footer>qwazisigm · AI lecture 20 · <a href="../index.html">home</a></footer>
+</div>
+<script src="../assets/site.js"></script>
+</body>
+</html>

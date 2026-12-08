@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lecture 06 · Generalization and Regularization — qwazisigm</title>
+<link rel="icon" href="../assets/cat.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-course="ai" data-n="6">
+<div class="wrap">
+  <div id="site-header"></div>
+  <div id="site-crumbs"></div>
+
+  <article class="lecture">
+    <p class="kicker">AI · Lecture 06</p>
+    <h1>Generalization and Regularization</h1>
+    <p class="lead">A model that memorizes the training set is not intelligent; it is a very
+    expensive lookup table. Generalization is the ability to do well on data the model has never
+    seen.</p>
+
+    <h2>Why it matters</h2>
+    <p>Training loss only tells you how well the model fits what it has already seen. The number that
+    matters is performance on new examples. Most disappointing models are not underfit — they are
+    overfit, evaluated badly, or trained on leaked data.</p>
+
+    <h2>Overfitting and underfitting</h2>
+    <table>
+      <tr><th>State</th><th>Training loss</th><th>Validation loss</th><th>What to do</th></tr>
+      <tr><td>Underfitting</td><td>high</td><td>high</td><td>more capacity, longer training, better features</td></tr>
+      <tr><td>Good fit</td><td>low</td><td>low</td><td>stop or keep tuning carefully</td></tr>
+      <tr><td>Overfitting</td><td>very low</td><td>rising</td><td>more data, regularization, early stopping</td></tr>
+    </table>
+    <p>The classical bias–variance picture says a model that is too simple has high bias, and a model
+    that is too flexible has high variance. Modern over-parameterized networks complicate the story,
+    but the practical signal is still the gap between training and validation performance.</p>
+
+    <h2>Data splits</h2>
+    <p>Use three sets: <b>train</b> for fitting, <b>validation</b> for decisions, and <b>test</b> for
+    the final estimate. If you tune on the test set repeatedly, it becomes a validation set and your
+    reported score becomes optimistic.</p>
+    <p>For small datasets, cross-validation gives a more stable estimate: split into K folds, train K
+    times, and average. For time series, split by time, never randomly — otherwise the model sees the
+    future.</p>
+
+    <h2>Regularization techniques</h2>
+    <ul>
+      <li><b>Weight decay (L2):</b> adds a penalty proportional to the squared weights, keeping them small.</li>
+      <li><b>Dropout:</b> randomly zeros activations during training, forcing redundant representations.</li>
+      <li><b>Early stopping:</b> stop when validation loss has not improved for a set number of epochs.</li>
+      <li><b>Data augmentation:</b> create realistic variations — crops, flips, noise, paraphrases.</li>
+      <li><b>Label smoothing:</b> replace one-hot targets with slightly soft targets to reduce overconfidence.</li>
+      <li><b>Normalization:</b> BatchNorm or LayerNorm stabilizes training and can act as a mild regularizer.</li>
+    </ul>
+    <p>Augmentation must preserve the label. A horizontal flip is fine for a cat photo and wrong for
+    a digit “6”. Random noise helps only if it resembles noise the model will see at deployment.</p>
+
+    <h2>Leakage: the silent killer</h2>
+    <p>Leakage is any information in training that would not be available at prediction time. Examples:</p>
+    <ul>
+      <li>Normalizing with statistics computed on the full dataset before splitting.</li>
+      <li>Duplicate or near-duplicate rows appearing in both train and test.</li>
+      <li>Using future data to predict the past in a time series.</li>
+      <li>A feature that is a proxy for the label and is only known after the outcome.</li>
+    </ul>
+    <p>Leakage produces beautiful metrics and a useless model. Audit the pipeline, not just the
+    training loop.</p>
+
+    <div class="note"><b>Deliberate overfit test:</b> train on a tiny subset until training loss is
+    near zero. If the model cannot overfit even that, the bug is in the code or data, not in
+    regularization.</div>
+
+    <h2>Common mistakes</h2>
+    <ul>
+      <li><b>Turning off dropout during evaluation incorrectly.</b> Use <code>model.eval()</code>; otherwise predictions are noisy.</li>
+      <li><b>Applying augmentation to validation.</b> Validation should reflect real inputs.</li>
+      <li><b>Choosing the best epoch by test loss.</b> That is tuning on test data.</li>
+      <li><b>Adding regularization before the model can fit.</b> Fix underfitting first.</li>
+    </ul>
+
+    <div class="takeaways">
+      <h2>Key takeaways</h2>
+      <ul>
+        <li>Generalization is measured on held-out data, not on the training set.</li>
+        <li>Overfitting shows up as a widening gap between train and validation loss.</li>
+        <li>Regularization trades some training fit for better behavior on new data.</li>
+        <li>Data leakage is more common and more damaging than architecture mistakes.</li>
+      </ul>
+    </div>
+
+    <p class="terms">Terms: <a href="../glossary.html#overfitting">overfitting</a>,
+    <a href="../glossary.html#regularization">regularization</a>,
+    <a href="../glossary.html#data-leakage">data leakage</a></p>
+
+    <div id="lecture-footer"></div>
+  </article>
+
+  <footer>qwazisigm · AI lecture 06 · <a href="../index.html">home</a></footer>
+</div>
+<script src="../assets/site.js"></script>
+</body>
+</html>

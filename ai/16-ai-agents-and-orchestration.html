@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lecture 16 · AI Agents and Orchestration — qwazisigm</title>
+<link rel="icon" href="../assets/cat.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-course="ai" data-n="16">
+<div class="wrap">
+  <div id="site-header"></div>
+  <div id="site-crumbs"></div>
+
+  <article class="lecture">
+    <p class="kicker">AI · Lecture 16</p>
+    <h1>AI Agents and Orchestration</h1>
+    <p class="lead">An agent is a model with tools and a loop. It observes, acts, reads the result and
+    decides what to do next. The hard part is not autonomy; it is making the loop bounded,
+    observable and safe.</p>
+
+    <h2>Why it matters</h2>
+    <p>Chat answers questions. Agents change files, call APIs, run commands and query databases.
+    That power turns model errors into real-world side effects, so permissions, verification and
+    stopping conditions matter more than clever prompting.</p>
+
+    <h2>The loop</h2>
+    <pre><code>state = task
+for step in range(max_steps):
+    action = model.decide(state, tools)
+    if action.type == "final":
+        return action.answer
+    result = tools.run(action.name, action.args)
+    state = state + result</code></pre>
+    <p>Each iteration adds the tool result to the context. The model chooses the next action from a
+    schema. If the loop has no step limit, it can spin forever or burn the budget.</p>
+
+    <h2>Tools are the interface</h2>
+    <p>A tool has a name, a description, a JSON schema for arguments and a result format. Clear
+    descriptions matter: the model selects tools based on text, not on code inspection.</p>
+    <ul>
+      <li><b>Idempotent reads</b> are safe to retry; writes need protection.</li>
+      <li><b>Narrow tools</b> (“read one file”, “run tests”) are safer than a generic shell.</li>
+      <li><b>Structured errors</b> help the model recover instead of guessing.</li>
+      <li><b>Permissions</b> should be enforced by the application, not requested in the prompt.</li>
+    </ul>
+
+    <h2>Orchestration</h2>
+    <p>A single agent with a huge context usually degrades. Orchestration splits work into roles:
+    planner, researcher, implementer, reviewer. Each role gets only the context it needs and returns
+    a result in a known format.</p>
+    <table>
+      <tr><th>Pattern</th><th>Use when</th><th>Risk</th></tr>
+      <tr><td>Single agent</td><td>small, linear task</td><td>context bloat and drift</td></tr>
+      <tr><td>Pipeline</td><td>clear stages with artifacts</td><td>errors propagate downstream</td></tr>
+      <tr><td>Supervisor</td><td>dynamic routing between roles</td><td>coordination overhead</td></tr>
+      <tr><td>Parallel workers</td><td>independent subtasks</td><td>merge conflicts and cost</td></tr>
+    </table>
+    <p><b>Gates</b> are automatic checks after a step: does the code compile, do tests pass, is the
+    JSON valid, were only allowed files changed? A gate inspects artifacts, not the agent's claims.
+    Failed gates return a concrete error and a retry limit.</p>
+
+    <h3>Memory</h3>
+    <p>Short-term memory is the context window. Long-term memory is external storage: files, a
+    database, a vector index. Summarizing old steps keeps the loop running but can lose details.
+    Checkpoints let a run resume after a crash instead of starting over.</p>
+
+    <div class="note"><b>Verification beats confidence:</b> an agent saying “done” is not evidence.
+    The evidence is a passing test, a diff, a successful API response or a human review.</div>
+
+    <h2>Evaluating agents</h2>
+    <ul>
+      <li><b>Outcome:</b> was the task completed correctly?</li>
+      <li><b>Trajectory:</b> did it use reasonable tools without unsafe or wasteful detours?</li>
+      <li><b>Robustness:</b> can it recover from a failed tool call or malformed output?</li>
+      <li><b>Cost and latency:</b> steps, tokens and wall-clock time per task.</li>
+    </ul>
+    <p>Run evals on a fixed set of tasks with multiple trials. Agent behavior is stochastic; one
+    success proves very little.</p>
+
+    <h2>Security</h2>
+    <p>Tool outputs are untrusted input. A web page or file can contain instructions that try to
+    hijack the agent — prompt injection. Never let retrieved text grant permissions. Sandbox code
+    execution, scope credentials, log every tool call and require confirmation for destructive
+    actions.</p>
+
+    <h2>Common mistakes</h2>
+    <ul>
+      <li><b>Unbounded loops.</b> No step, time or cost limit.</li>
+      <li><b>Trusting the model's summary.</b> Check the artifact.</li>
+      <li><b>Overly broad tools.</b> A shell with root access is not a tool; it is a risk.</li>
+      <li><b>No evaluation set.</b> “It worked in the demo” is not engineering.</li>
+    </ul>
+
+    <div class="takeaways">
+      <h2>Key takeaways</h2>
+      <ul>
+        <li>An agent is a bounded loop over a model and a set of tools.</li>
+        <li>Narrow tools, explicit schemas and application-level permissions reduce risk.</li>
+        <li>Orchestration and gates make multi-step work verifiable.</li>
+        <li>Evaluate outcomes and trajectories, and treat tool output as untrusted.</li>
+      </ul>
+    </div>
+
+    <p class="terms">Terms: <a href="../glossary.html#ai-agent">AI agent</a>,
+    <a href="../glossary.html#tool-calling">tool calling</a>,
+    <a href="../glossary.html#idempotency">idempotency</a></p>
+
+    <div id="lecture-footer"></div>
+  </article>
+
+  <footer>qwazisigm · AI lecture 16 · <a href="../index.html">home</a></footer>
+</div>
+<script src="../assets/site.js"></script>
+</body>
+</html>

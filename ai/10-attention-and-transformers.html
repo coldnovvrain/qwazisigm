@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lecture 10 · Attention and Transformers — qwazisigm</title>
+<link rel="icon" href="../assets/cat.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-course="ai" data-n="10">
+<div class="wrap">
+  <div id="site-header"></div>
+  <div id="site-crumbs"></div>
+
+  <article class="lecture">
+    <p class="kicker">AI · Lecture 10</p>
+    <h1>Attention and Transformers</h1>
+    <p class="lead">The transformer replaced recurrence with attention: every token can look at every
+    other token in parallel. That single change made large-scale language models practical.</p>
+
+    <h2>Why it matters</h2>
+    <p>Attention is the core of modern language, vision and multimodal models. Understanding Q, K, V,
+    masking and the quadratic cost explains why context windows are limited and why inference needs a
+    KV cache.</p>
+
+    <h2>The pipeline</h2>
+    <p>Text is split into tokens, mapped to integer ids, turned into embeddings, and combined with
+    positional information. The sequence then passes through N identical blocks. Each block has
+    self-attention, a feed-forward network, residual connections and normalization. The final hidden
+    states are projected to vocabulary logits.</p>
+
+    <h2>Self-attention</h2>
+    <p>Each token produces three vectors by linear projection:</p>
+    <ul>
+      <li><b>Query (Q):</b> what this token is looking for.</li>
+      <li><b>Key (K):</b> what this token offers to others.</li>
+      <li><b>Value (V):</b> the information it passes along if selected.</li>
+    </ul>
+    <p>Scores are dot products between queries and keys, scaled and normalized:</p>
+    <p><code>Attention(Q,K,V) = softmax(QKᵀ / √d_k) · V</code>.</p>
+    <p>The scaling by <code>√d_k</code> keeps dot products from growing with dimension, which would
+    push softmax into a saturated, nearly one-hot regime.</p>
+
+<pre><code>Q = X @ Wq          # (T, d_k)
+K = X @ Wk          # (T, d_k)
+V = X @ Wv          # (T, d_v)
+
+scores = Q @ K.T / math.sqrt(d_k)   # (T, T)
+scores = scores.masked_fill(mask, float('-inf'))
+weights = torch.softmax(scores, dim=-1)
+out = weights @ V                   # (T, d_v)</code></pre>
+
+    <h3>Multi-head attention</h3>
+    <p>One attention head captures one kind of relationship. Multiple heads project into different
+    subspaces, attend independently, and are concatenated. A head might track syntax, another
+    coreference, another local repetition. The concatenated result is mixed by an output matrix.</p>
+
+    <h3>Causal masking</h3>
+    <p>A language model must not see future tokens during training. The upper triangle of the score
+    matrix is set to <code>−∞</code> before softmax, so each position can only attend to itself and
+    the past.</p>
+
+    <h2>Residuals, normalization and feed-forward layers</h2>
+    <p>Each sublayer is wrapped in a residual connection:
+    <code>x = x + sublayer(LayerNorm(x))</code> (the exact order varies by architecture). LayerNorm
+    normalizes across features for each token, independent of batch size, which suits variable-length
+    sequences.</p>
+    <p>The feed-forward network expands the representation (often by 4×), applies a nonlinearity such
+    as GELU, then projects back. It is applied position by position and holds most of the block's
+    parameters.</p>
+
+    <h2>Cost and variants</h2>
+    <p>Attention builds a T×T matrix, so compute and memory grow as <code>O(T²·d)</code>. Doubling the
+    context roughly quadruples attention cost. During generation, keys and values are cached so the
+    model does not recompute past tokens; the cache grows linearly with context length.</p>
+    <table>
+      <tr><th>Variant</th><th>Example</th><th>Strength</th></tr>
+      <tr><td>Encoder-only</td><td>BERT</td><td>understanding, classification, retrieval</td></tr>
+      <tr><td>Decoder-only</td><td>GPT</td><td>generation, in-context learning</td></tr>
+      <tr><td>Encoder-decoder</td><td>T5</td><td>translation, summarization</td></tr>
+    </table>
+
+    <div class="note"><b>Attention is mixing, not reasoning:</b> it computes weighted averages of
+    value vectors. The model's apparent reasoning comes from stacking many blocks trained on vast
+    data, not from a symbolic engine inside the attention layer.</div>
+
+    <h2>Common mistakes</h2>
+    <ul>
+      <li><b>Forgetting the mask.</b> The model peeks at future tokens and training metrics become meaningless.</li>
+      <li><b>Wrong head dimension.</b> Splitting <code>d_model</code> incorrectly breaks the projection shapes.</li>
+      <li><b>Ignoring context length.</b> Long prompts cost more and can dilute attention.</li>
+      <li><b>Assuming bigger context solves memory.</b> The KV cache still has to fit somewhere.</li>
+    </ul>
+
+    <div class="takeaways">
+      <h2>Key takeaways</h2>
+      <ul>
+        <li>Self-attention mixes information across positions using learned query–key similarities.</li>
+        <li>Scaling and masking are essential for stable training and correct language modeling.</li>
+        <li>Residuals, LayerNorm and feed-forward layers make deep transformer stacks trainable.</li>
+        <li>Quadratic attention cost and KV-cache memory are the main scaling limits.</li>
+      </ul>
+    </div>
+
+    <p class="terms">Terms: <a href="../glossary.html#attention">attention</a>,
+    <a href="../glossary.html#transformer">transformer</a>,
+    <a href="../glossary.html#kv-cache">KV cache</a></p>
+
+    <div id="lecture-footer"></div>
+  </article>
+
+  <footer>qwazisigm · AI lecture 10 · <a href="../index.html">home</a></footer>
+</div>
+<script src="../assets/site.js"></script>
+</body>
+</html>

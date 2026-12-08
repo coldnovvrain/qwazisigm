@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lecture 13 · Fine-Tuning and Adaptation — qwazisigm</title>
+<link rel="icon" href="../assets/cat.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-course="ai" data-n="13">
+<div class="wrap">
+  <div id="site-header"></div>
+  <div id="site-crumbs"></div>
+
+  <article class="lecture">
+    <p class="kicker">AI · Lecture 13</p>
+    <h1>Fine-Tuning and Adaptation</h1>
+    <p class="lead">Pretraining teaches a model language. Fine-tuning teaches it your task, your format
+    and your standards. Done well, it is cheaper and more reliable than a giant prompt; done badly, it
+    destroys general ability and memorizes a hundred examples.</p>
+
+    <h2>Why it matters</h2>
+    <p>Prompting is the first tool, not the only one. When a task needs consistent structure, domain
+    vocabulary or behavior a base model does not show, adaptation helps. But fine-tuning is not a
+    substitute for clean data, clear objectives or evaluation.</p>
+
+    <h2>Full fine-tuning vs parameter-efficient tuning</h2>
+    <table>
+      <tr><th>Method</th><th>What changes</th><th>Cost</th></tr>
+      <tr><td>Full fine-tuning</td><td>all weights</td><td>high memory, one full copy per task</td></tr>
+      <tr><td>Adapters</td><td>small inserted layers</td><td>moderate, easy to swap</td></tr>
+      <tr><td>LoRA</td><td>low-rank updates to selected weights</td><td>low, multiple adapters per base</td></tr>
+      <tr><td>QLoRA</td><td>LoRA on a 4-bit base model</td><td>very low, some quality risk</td></tr>
+    </table>
+    <p>LoRA freezes the original weight <code>W</code> and learns two small matrices
+    <code>A</code> and <code>B</code> so the update is <code>ΔW = BA</code>. The rank
+    <code>r</code> is typically 8–64. Because <code>r</code> is small, the number of trainable
+    parameters drops by orders of magnitude.</p>
+
+    <h2>Supervised fine-tuning</h2>
+    <p>SFT trains on input–output pairs: instructions, answers, tool calls, code edits. The format
+    must match inference exactly. If the model sees a system prompt during training but not at
+    inference, behavior drifts.</p>
+    <p>For chat models, loss is often computed only on the assistant's tokens, not on the user's
+    prompt. Masking prompt tokens prevents the model from learning to generate questions. Packing
+    several short examples into one sequence improves throughput but requires correct attention
+    masks.</p>
+
+<pre><code># conceptual LoRA setup
+base = load_pretrained("model")
+for p in base.parameters():
+    p.requires_grad = False
+
+lora = LoRALayer(in_features=4096, out_features=4096, rank=16)
+# train only lora.A and lora.B
+</code></pre>
+
+    <h2>Preference optimization</h2>
+    <p>SFT teaches imitation. Preference methods teach comparison. RLHF trains a reward model on
+    human rankings, then optimizes the policy against it with a constraint to stay close to the
+    original model. DPO skips the reward model and optimizes directly on preferred versus rejected
+    answers, which is simpler and often sufficient.</p>
+    <p>Neither method creates knowledge. If the model does not know a fact, preference tuning will
+    not reliably add it; retrieval or better data is the right fix.</p>
+
+    <h3>Catastrophic forgetting</h3>
+    <p>Fine-tuning on a narrow dataset can degrade general skills. Mitigations: lower learning rate,
+    fewer epochs, LoRA instead of full fine-tuning, mixing general data into the training set, and
+    keeping a regression eval suite.</p>
+
+    <div class="note"><b>Data quality beats quantity:</b> a few thousand clean, diverse, correctly
+    formatted examples usually beat a hundred thousand noisy ones. Deduplicate, check labels and
+    inspect failures by hand.</div>
+
+    <h2>Common mistakes</h2>
+    <ul>
+      <li><b>Training on the test set.</b> Keep a held-out set from the same distribution.</li>
+      <li><b>Wrong chat template.</b> Formatting mismatches cause subtle, hard-to-debug degradation.</li>
+      <li><b>Too many epochs.</b> The model memorizes answers instead of learning the task.</li>
+      <li><b>Evaluating only with loss.</b> Measure task accuracy, format validity and safety separately.</li>
+    </ul>
+
+    <div class="takeaways">
+      <h2>Key takeaways</h2>
+      <ul>
+        <li>Fine-tuning adapts behavior; it does not reliably add missing knowledge.</li>
+        <li>LoRA and QLoRA make adaptation cheap by training small low-rank updates.</li>
+        <li>SFT needs exact formatting and loss masking; preference tuning needs good comparisons.</li>
+        <li>Always keep a regression eval to catch forgetting.</li>
+      </ul>
+    </div>
+
+    <p class="terms">Terms: <a href="../glossary.html#lora">LoRA</a>,
+    <a href="../glossary.html#fine-tuning">fine-tuning</a>,
+    <a href="../glossary.html#dpo">DPO</a></p>
+
+    <div id="lecture-footer"></div>
+  </article>
+
+  <footer>qwazisigm · AI lecture 13 · <a href="../index.html">home</a></footer>
+</div>
+<script src="../assets/site.js"></script>
+</body>
+</html>

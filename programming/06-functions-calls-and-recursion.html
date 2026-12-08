@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lecture 06 · Functions, Calls, and Recursion — qwazisigm</title>
+<link rel="icon" href="../assets/cat.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-course="programming" data-n="6">
+<div class="wrap">
+  <div id="site-header"></div>
+  <div id="site-crumbs"></div>
+
+  <article class="lecture">
+    <p class="kicker">Programming · Lecture 06</p>
+    <h1>Functions, Calls, and Recursion</h1>
+    <p class="lead">A function call is not just a jump. The machine saves a return address, passes
+    arguments, allocates a stack frame and restores the previous state. Recursion turns that
+    machinery into an algorithm — and into a failure mode.</p>
+
+    <h2>Why it matters</h2>
+    <p>Stack overflows, corrupted return addresses, calling-convention mismatches and runaway
+    recursion are all consequences of how calls work. Understanding the stack makes crashes readable
+    and recursive code safer.</p>
+
+    <h2>The call stack</h2>
+    <p>Each call creates a <b>stack frame</b> containing arguments, the return address, saved
+    registers and local variables. When the function returns, the frame is popped and execution
+    resumes at the saved address. The stack grows downward on most architectures.</p>
+    <p>A <b>calling convention</b> defines where arguments go (registers or stack), who cleans them
+    up, how return values are passed and which registers must be preserved. Mixing conventions — for
+    example, calling a C function with the wrong declaration — causes subtle corruption.</p>
+<pre><code>int add(int a, int b) {
+    int sum = a + b;
+    return sum;
+}
+
+int main(void) {
+    int result = add(2, 3);
+    return result;
+}</code></pre>
+
+    <h2>Recursion</h2>
+    <p>A recursive function calls itself with a smaller input and stops at a base case. The call stack
+    holds every unfinished call, so depth costs memory.</p>
+<pre><code>int factorial(int n) {
+    if (n &lt;= 1) return 1;     // base case
+    return n * factorial(n - 1);
+}</code></pre>
+    <p>Without a correct base case, recursion never stops and the stack overflows. Deep recursion on
+    a large input can overflow even with a correct base case. An iterative version uses constant
+    stack space:</p>
+<pre><code>int factorial_iter(int n) {
+    int result = 1;
+    for (int i = 2; i &lt;= n; i++) result *= i;
+    return result;
+}</code></pre>
+
+    <h3>Tail calls</h3>
+    <p>A tail call is the last operation in a function. Some compilers and languages optimize it into
+    a jump, reusing the frame. Scheme requires it; C compilers may do it with optimization enabled,
+    but it is not guaranteed. Do not rely on tail-call optimization in portable C.</p>
+
+    <h2>Inlining and closures</h2>
+    <p>Inlining replaces a call with the function body to remove call overhead and enable
+    optimization. It increases code size and is a compiler decision, not a promise. <code>inline</code>
+    in C++ is about linkage, not a command to inline.</p>
+    <p>A closure is a function plus captured variables. The runtime stores the captured environment,
+    often on the heap. Closures are powerful but can extend object lifetimes and create unexpected
+    memory retention.</p>
+
+    <div class="note"><b>Stack traces:</b> a crash report is a sequence of frames. Read it from the
+    innermost frame outward: the top is where the fault happened, the next frames show how execution
+    got there.</div>
+
+    <h2>Common mistakes</h2>
+    <ul>
+      <li><b>Missing or unreachable base case.</b> Infinite recursion.</li>
+      <li><b>Recursing on a problem that does not shrink.</b> Depth grows without progress.</li>
+      <li><b>Large local arrays.</b> They consume stack and can overflow.</li>
+      <li><b>Mismatched declarations.</b> The caller and callee disagree about argument types or calling convention.</li>
+    </ul>
+
+    <div class="takeaways">
+      <h2>Key takeaways</h2>
+      <ul>
+        <li>A call allocates a stack frame and saves a return address.</li>
+        <li>Calling conventions define argument passing and register ownership.</li>
+        <li>Recursion is elegant but costs stack depth; always define and test the base case.</li>
+        <li>Tail-call optimization exists but is not portable in C.</li>
+      </ul>
+    </div>
+
+    <p class="terms">Terms: <a href="../glossary.html#stack-frame">stack frame</a>,
+    <a href="../glossary.html#tail-call">tail call</a>,
+    <a href="../glossary.html#abi">ABI</a></p>
+
+    <div id="lecture-footer"></div>
+  </article>
+
+  <footer>qwazisigm · programming lecture 06 · <a href="../index.html">home</a></footer>
+</div>
+<script src="../assets/site.js"></script>
+</body>
+</html>

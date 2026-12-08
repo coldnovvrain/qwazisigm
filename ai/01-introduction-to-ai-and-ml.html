@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lecture 01 · Introduction: AI, Machine Learning, and Deep Learning — qwazisigm</title>
+<link rel="icon" href="../assets/cat.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-course="ai" data-n="1">
+<div class="wrap">
+  <div id="site-header"></div>
+  <div id="site-crumbs"></div>
+
+  <article class="lecture">
+    <p class="kicker">AI · Lecture 01</p>
+    <h1>Introduction: AI, Machine Learning, and Deep Learning</h1>
+    <p class="lead">Artificial intelligence is the goal, machine learning is one way to reach it,
+    and deep learning is a family of models inside machine learning. Keeping those three apart
+    prevents a surprising amount of confusion.</p>
+
+    <h2>Why it matters</h2>
+    <p>“AI” is used for everything from a decision tree to a chatbot to a science-fiction robot.
+    When someone says a product “uses AI”, that tells you almost nothing about how it works, what
+    data it needs, or when it will fail. The vocabulary below is the minimum needed to ask useful
+    questions.</p>
+
+    <h2>The three circles</h2>
+    <table>
+      <tr><th>Term</th><th>What it means</th><th>Example</th></tr>
+      <tr><td>Artificial intelligence</td><td>Any system that performs tasks we associate with human intelligence.</td><td>A rule-based chess engine, a spam filter, a language model.</td></tr>
+      <tr><td>Machine learning</td><td>Systems that improve at a task by learning patterns from data instead of following hand-written rules.</td><td>Logistic regression trained on labelled emails.</td></tr>
+      <tr><td>Deep learning</td><td>Machine learning with neural networks that have many layers and learn their own features.</td><td>A transformer, a convolutional network, a diffusion model.</td></tr>
+    </table>
+    <p>Deep learning is a subset of machine learning, which is a subset of AI. A system can be AI
+    without learning anything, and it can learn without being a neural network.</p>
+
+    <h2>Four ways a model can learn</h2>
+    <ul>
+      <li><b>Supervised learning.</b> Every example has a target: “this email is spam”, “this house
+      costs 240k”. The model learns a mapping from input to label.</li>
+      <li><b>Unsupervised learning.</b> There are no labels. The model looks for structure:
+      clusters, anomalies, low-dimensional representations.</li>
+      <li><b>Self-supervised learning.</b> Labels are created from the data itself. A language model
+      hides the next token and learns to predict it. This is how most large models are pretrained.</li>
+      <li><b>Reinforcement learning.</b> An agent acts in an environment and learns from rewards.
+      It is powerful when correct behavior is easier to score than to demonstrate.</li>
+    </ul>
+
+    <h2>Anatomy of a learning system</h2>
+    <p>Most practical systems share the same skeleton:</p>
+    <ol>
+      <li><b>Data.</b> Examples, labels and a clear definition of what counts as correct.</li>
+      <li><b>Model.</b> A function with parameters, from a linear regression to a transformer.</li>
+      <li><b>Loss.</b> A number that measures how wrong the model is on one batch.</li>
+      <li><b>Optimizer.</b> The procedure that adjusts parameters to reduce the loss.</li>
+      <li><b>Evaluation.</b> A held-out set and metrics that reflect the real goal.</li>
+      <li><b>Deployment.</b> Serving predictions, monitoring them and retraining when the world changes.</li>
+    </ol>
+    <p>Training is the process of fitting parameters. Inference is using the fitted model on new
+    input. They have different costs: training needs data and compute, inference needs latency,
+    memory and reliability.</p>
+
+    <h3>A small example: spam filtering</h3>
+    <p>Imagine ten thousand emails labelled “spam” or “not spam”. A simple model converts each email
+    into features — word counts, sender reputation, links — and learns weights that separate the
+    classes. The loss punishes confident mistakes. After training, you evaluate on emails the model
+    never saw.</p>
+    <p>The choice of metric matters. If a false positive deletes an important client email, you may
+    prefer high precision even at the cost of letting some spam through. Accuracy alone would hide
+    that trade-off.</p>
+
+    <div class="note"><b>Baseline first:</b> before training a neural network, measure a trivial
+    baseline — “always predict the majority class”, a keyword rule, or logistic regression. If the
+    fancy model cannot beat it, the problem is data or evaluation, not architecture.</div>
+
+    <h2>Common mistakes</h2>
+    <ul>
+      <li><b>Calling every model “AI”.</b> It is a marketing term, not an architecture.</li>
+      <li><b>Confusing correlation with a causal mechanism.</b> A model that predicts well does not
+      explain why.</li>
+      <li><b>Optimizing a proxy.</b> Clicks, likes or benchmark scores are not the same as user value.</li>
+      <li><b>Ignoring the data pipeline.</b> Most production failures start with stale, missing or
+      mislabelled data, not with the model code.</li>
+    </ul>
+
+    <div class="takeaways">
+      <h2>Key takeaways</h2>
+      <ul>
+        <li>AI is the goal; machine learning is a data-driven approach; deep learning is a subset of ML.</li>
+        <li>Supervised, unsupervised, self-supervised and reinforcement learning solve different problems.</li>
+        <li>A learning system is data + model + loss + optimizer + evaluation + deployment.</li>
+        <li>Always compare against a simple baseline and choose metrics that match the real cost of errors.</li>
+      </ul>
+    </div>
+
+    <p class="terms">Terms: <a href="../glossary.html#overfitting">overfitting</a>,
+    <a href="../glossary.html#data-leakage">data leakage</a>,
+    <a href="../glossary.html#eval">eval</a></p>
+
+    <div id="lecture-footer"></div>
+  </article>
+
+  <footer>qwazisigm · AI lecture 01 · <a href="../index.html">home</a></footer>
+</div>
+<script src="../assets/site.js"></script>
+</body>
+</html>

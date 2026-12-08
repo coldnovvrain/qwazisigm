@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lecture 05 · Structs, Alignment, and Unions — qwazisigm</title>
+<link rel="icon" href="../assets/cat.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-course="programming" data-n="5">
+<div class="wrap">
+  <div id="site-header"></div>
+  <div id="site-crumbs"></div>
+
+  <article class="lecture">
+    <p class="kicker">Programming · Lecture 05</p>
+    <h1>Structs, Alignment, and Unions</h1>
+    <p class="lead">A struct looks like a simple bundle of fields. In memory it is a layout with
+    padding, alignment rules and ABI constraints — and that layout affects performance, binary
+    compatibility and correctness.</p>
+
+    <h2>Why it matters</h2>
+    <p>When you send a struct over a network, write it to a file or share it across languages, the
+    exact bytes matter. Padding can make a struct larger than the sum of its fields, and changing a
+    field order can break an ABI.</p>
+
+    <h2>Padding and alignment</h2>
+    <p>CPUs often require a value to start at an address that is a multiple of its size. A 4-byte
+    <code>int</code> should be 4-byte aligned; a 8-byte <code>double</code> should be 8-byte aligned.
+    The compiler inserts padding bytes between fields to satisfy those requirements.</p>
+<pre><code>struct Bad {
+    char  a;      // 1 byte
+    int   b;      // 3 bytes padding + 4 bytes
+    char  c;      // 1 byte
+};                // likely 12 bytes, not 6
+
+struct Good {
+    int   b;      // 4
+    char  a;      // 1
+    char  c;      // 1
+    char  pad[2]; // explicit padding if needed
+};                // 8 bytes</code></pre>
+    <p>Order fields from largest to smallest to reduce padding. Use <code>sizeof</code> and
+    <code>offsetof</code> instead of hand-counting. Compiler attributes such as
+    <code>__attribute__((packed))</code> remove padding but can cause unaligned accesses and slower
+    or crashing code on strict architectures.</p>
+
+    <h2>Structs across boundaries</h2>
+    <p>Do not write raw structs to disk or send them over a network without a defined format. Padding
+    bytes can contain garbage, endianness differs, and field layout is compiler-specific. Use a
+    serialization format (Protocol Buffers, JSON, MessagePack) or explicitly encode fields.</p>
+    <p>If you must use a binary layout, define it: fixed-width types, explicit endianness, explicit
+    padding and a version field. Document it and test it on every target platform.</p>
+
+    <h2>Unions and type punning</h2>
+    <p>A union overlays several fields in the same storage. It is useful for tagged variants and
+    memory-constrained systems. Reading a different member than the one last written is type punning;
+    in C it has limited guarantees, in C++ it is often undefined behavior except for common initial
+    sequences.</p>
+<pre><code>typedef struct {
+    enum { INT, FLOAT } kind;
+    union {
+        int   i;
+        float f;
+    } value;
+} Number;</code></pre>
+    <p>A tagged union stores the active type alongside the payload. Forgetting the tag or reading the
+    wrong member is a classic source of garbage values.</p>
+
+    <h3>Bitfields</h3>
+    <p>Bitfields pack small integers into bits, which is tempting for hardware registers and
+    protocols. But the layout is implementation-defined: bit order, padding and allocation unit vary.
+    For portable binary formats, use explicit masks and shifts instead.</p>
+
+    <div class="note"><b>ABI stability:</b> adding a field in the middle of a public struct breaks
+    binary compatibility. Append fields at the end, bump a version, or keep the struct opaque behind
+    accessor functions.</div>
+
+    <h2>Common mistakes</h2>
+    <ul>
+      <li><b>Assuming <code>sizeof(struct)</code> equals the sum of fields.</b> Padding is real.</li>
+      <li><b>Using packed structs for network data.</b> Unaligned access and endianness still bite.</li>
+      <li><b>Comparing structs with <code>memcmp</code>.</b> Padding bytes may differ even when fields match.</li>
+      <li><b>Changing public struct layout.</b> It is an ABI break for every compiled consumer.</li>
+    </ul>
+
+    <div class="takeaways">
+      <h2>Key takeaways</h2>
+      <ul>
+        <li>Alignment inserts padding; field order changes the size.</li>
+        <li>Never serialize raw structs without a defined wire format.</li>
+        <li>Unions require a tag and careful discipline.</li>
+        <li>Public struct layout is part of the ABI.</li>
+      </ul>
+    </div>
+
+    <p class="terms">Terms: <a href="../glossary.html#abi">ABI</a>,
+    <a href="../glossary.html#serialization">serialization</a>,
+    <a href="../glossary.html#undefined-behavior">undefined behavior</a></p>
+
+    <div id="lecture-footer"></div>
+  </article>
+
+  <footer>qwazisigm · programming lecture 05 · <a href="../index.html">home</a></footer>
+</div>
+<script src="../assets/site.js"></script>
+</body>
+</html>

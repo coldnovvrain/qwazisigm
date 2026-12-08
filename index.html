@@ -1,116 +1,53 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>qwazisigm — учебный уголок</title>
+<title>qwazisigm — AI and programming lectures</title>
 <link rel="icon" href="assets/cat.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
 <div class="wrap">
 
-  <div class="top">
-    <img class="cat" src="assets/cat.svg" alt="pixel cat">
-    <div>
-      <h1>qwazisigm</h1>
-      <p>учебный уголок · эмбеддед, ии, нейросети, программирование</p>
-    </div>
-    <div class="badge">версия 0.3</div>
+  <div id="site-header"></div>
+
+  <section class="hero">
+    <h2>A study desk for AI and programming</h2>
+    <p>Forty lectures: twenty on AI and machine learning, twenty on programming and the systems
+    behind running software. No quizzes, no dashboards — just explanations, examples and code.</p>
+    <p>The whole site is in English on purpose. You are learning the subject and the language at the
+    same time. Read slowly, keep a notebook, and look terms up in the glossary.</p>
+    <p class="hint" id="read-total">0 of 40 lectures marked as read.</p>
+  </section>
+
+  <div class="course-grid">
+    <article class="course" id="course-ai"></article>
+    <article class="course" id="course-programming"></article>
   </div>
 
-  <div class="hero">
-    <h2>Привет, это мой личный конспект</h2>
-    <p>Здесь лежат материалы, которые нужны по работе: сначала база по встраиваемым системам,
-    затем то, что касается ИИ и агентов, плюс общая база по программированию.</p>
-    <p class="hint">Лекции и тесты теперь отдельно: сначала читаешь лекцию, потом отмечаешь тесты.
-    Прогресс сохраняется в браузере и никуда не отправляется.</p>
-    <p class="hint">Новое: углублённый курс по нейросетям — от нейрона до трансформеров и LoRA.</p>
-  </div>
+  <section class="panel">
+    <h2>Glossary</h2>
+    <p>Terms that show up again and again: idempotency, deadlock, write-ahead log, backpressure,
+    attention, quantization, eventual consistency. If a lecture uses a word you do not know,
+    start here.</p>
+    <p><a class="btn" href="glossary.html">open the glossary →</a></p>
+  </section>
 
-  <div class="modules">
+  <section class="panel">
+    <h2>How to study without fooling yourself</h2>
+    <ul>
+      <li><b>Read one lecture at a time.</b> Close the tab and explain the main idea out loud before moving on.</li>
+      <li><b>Use the glossary actively.</b> If you cannot define a term in your own words, you do not know it yet.</li>
+      <li><b>Type the code.</b> Reading code is not the same as running it, breaking it and fixing it.</li>
+      <li><b>Mark a lecture as read only when you can explain it.</b> The button is optional; honesty is the point.</li>
+      <li><b>Revisit.</b> The second pass is usually where things click.</li>
+    </ul>
+    <p class="hint">Reading progress is stored in this browser only. Nothing is sent anywhere.</p>
+  </section>
 
-    <div class="mod" data-progress-for="embedded" data-progress-total="24">
-      <div class="icon">🔌</div>
-      <h3>Embedded</h3>
-      <p>Микроконтроллеры, память, периферия, прерывания, RTOS, сборка и отладка.</p>
-      <span class="pct">0% пройдено</span>
-      <div class="bar"><i></i></div>
-      <div class="links">
-        <a class="go" href="modules/embedded-lecture.html">лекция →</a>
-        <a class="go ghost" href="modules/embedded.html">тесты →</a>
-      </div>
-    </div>
-
-    <div class="mod" data-progress-for="ai" data-progress-total="21">
-      <div class="icon">🧠</div>
-      <h3>ИИ и агенты</h3>
-      <p>Модели, токены, промпты, контекст, агенты, оркестрация, локальный запуск.</p>
-      <span class="pct">0% пройдено</span>
-      <div class="bar"><i></i></div>
-      <div class="links">
-        <a class="go" href="modules/ai-lecture.html">лекция →</a>
-        <a class="go ghost" href="modules/ai.html">тесты →</a>
-      </div>
-    </div>
-
-    <div class="mod" data-progress-for="programming" data-progress-total="18">
-      <div class="icon">💻</div>
-      <h3>Программирование</h3>
-      <p>C и память, указатели, структуры, алгоритмы, git, тесты, сборка.</p>
-      <span class="pct">0% пройдено</span>
-      <div class="bar"><i></i></div>
-      <div class="links">
-        <a class="go" href="modules/programming-lecture.html">лекция →</a>
-        <a class="go ghost" href="modules/programming.html">тесты →</a>
-      </div>
-    </div>
-
-    <div class="mod">
-      <div class="icon">🍥</div>
-      <h3>Мотивация</h3>
-      <p>Цитаты из «Наруто» и правила ниндзя для учёбы — на случай, когда всё надоело.</p>
-      <span class="pct">без галочек · просто читать</span>
-      <div class="links">
-        <a class="go" href="modules/motivation.html">цитаты →</a>
-      </div>
-    </div>
-
-    <div class="mod feature" data-progress-for="neural" data-progress-total="30">
-      <div class="icon">🧠</div>
-      <div class="feature-text">
-        <h3>Нейросети — углублённо</h3>
-        <p>От одного нейрона и backprop до свёрток, RNN, трансформеров, LoRA и квантизации.
-        Большая лекция с формулами, схемами и кодом на PyTorch.</p>
-      </div>
-      <div class="feature-side">
-        <span class="pct">0% пройдено</span>
-        <div class="bar"><i></i></div>
-        <div class="links">
-          <a class="go" href="modules/neural-lecture.html">лекция →</a>
-          <a class="go ghost" href="modules/neural.html">тесты →</a>
-        </div>
-      </div>
-    </div>
-
-  </div>
-
-  <div class="hero">
-    <h2>Как сайт обновляется</h2>
-    <p>Модуль добавляется, когда в рабочем проекте появляется новая тема: сначала разбираем её
-    на практике, потом здесь появляется лекция — без воды, только то, что нужно понимать и уметь.
-    Отдельно от лекции лежат тесты: они показывают, что уже отложилось в голове.</p>
-    <p class="hint">Порядок разделов в лекции: «зачем это нужно» → «как устроено» → «что проверить» → «словарь».</p>
-  </div>
-
-  <footer>qwazisigm · 2026 · <a href="https://coldnovvrain.github.io/qwazisigm/">публичная ссылка</a><br>
-    <a href="modules/motivation.html">мотивация</a> ·
-    <a href="modules/embedded-lecture.html">лекция embedded</a> ·
-    <a href="modules/ai-lecture.html">лекция ии</a> ·
-    <a href="modules/neural-lecture.html">лекция нейросети</a> ·
-    <a href="modules/programming-lecture.html">лекция программирование</a>
-  </footer>
+  <footer>qwazisigm · study notes · 2026 · <a href="https://github.com/coldnovvrain/qwazisigm">source</a></footer>
 </div>
-<script src="assets/app.js"></script>
+<script src="assets/site.js"></script>
 </body>
 </html>

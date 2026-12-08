@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lecture 05 · Backpropagation and Autograd — qwazisigm</title>
+<link rel="icon" href="../assets/cat.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-course="ai" data-n="5">
+<div class="wrap">
+  <div id="site-header"></div>
+  <div id="site-crumbs"></div>
+
+  <article class="lecture">
+    <p class="kicker">AI · Lecture 05</p>
+    <h1>Backpropagation and Autograd</h1>
+    <p class="lead">Backpropagation is the chain rule applied efficiently to a graph of operations.
+    It is the reason a network with millions of parameters can be trained at all.</p>
+
+    <h2>Why it matters</h2>
+    <p>Every training step needs the gradient of the loss with respect to every parameter. Computing
+    each derivative separately would be impossibly expensive. Backprop computes them all in one
+    backward pass by reusing intermediate values.</p>
+
+    <h2>The computation graph</h2>
+    <p>A forward pass builds a graph. For <code>L = (wx + b − y)²</code>:</p>
+    <ol>
+      <li><code>u = wx</code></li>
+      <li><code>v = u + b</code></li>
+      <li><code>e = v − y</code></li>
+      <li><code>L = e²</code></li>
+    </ol>
+    <p>The backward pass starts with <code>dL/dL = 1</code> and moves left, multiplying by each
+    local derivative:</p>
+    <p><code>dL/de = 2e</code>, <code>dL/dv = 2e</code>, <code>dL/db = 2e</code>,
+    <code>dL/dw = 2e·x</code>.</p>
+    <p>Each node only needs its local derivative. The graph handles the composition. This is
+    reverse-mode automatic differentiation, and it is what PyTorch and JAX implement.</p>
+
+    <h3>Why activations are cached</h3>
+    <p>The derivative of ReLU depends on whether its input was positive. The derivative of softmax
+    depends on the softmax output. To compute those local derivatives during the backward pass, the
+    forward values must be kept. That is why training uses much more memory than inference.</p>
+
+    <h2>Autograd in practice</h2>
+<pre><code>for x, y in loader:
+    logits = model(x)              # forward graph is recorded
+    loss = criterion(logits, y)
+    optimizer.zero_grad()          # clear previous gradients
+    loss.backward()                # fill .grad for every parameter
+    optimizer.step()               # update parameters</code></pre>
+    <p><code>loss.backward()</code> walks the graph in reverse and accumulates gradients into
+    <code>param.grad</code>. If you forget <code>zero_grad()</code>, gradients from previous batches
+    are added to the current ones and training quietly goes wrong.</p>
+
+    <h3>Detaching and inference</h3>
+    <p><code>tensor.detach()</code> removes a tensor from the graph. Use <code>torch.no_grad()</code>
+    during evaluation to save memory and time. Using detach in the middle of a training graph by
+    accident stops gradients from flowing to earlier layers.</p>
+
+    <h2>Vanishing and exploding gradients</h2>
+    <p>In a deep network, the backward pass multiplies many Jacobians. If their typical scale is
+    below one, gradients shrink exponentially; above one, they explode. Symptoms: early layers stop
+    learning, loss becomes NaN, or updates become enormous.</p>
+    <ul>
+      <li><b>ReLU/GELU</b> instead of sigmoid in hidden layers.</li>
+      <li><b>He or Xavier initialization</b> matched to the activation.</li>
+      <li><b>Normalization</b> such as BatchNorm or LayerNorm.</li>
+      <li><b>Residual connections</b> that give gradients a direct path.</li>
+      <li><b>Gradient clipping</b> for recurrent networks and unstable objectives.</li>
+    </ul>
+
+    <h3>Gradient checking</h3>
+    <p>For a small custom layer, compare the analytic gradient with a numerical approximation:
+    <code>(L(θ+ε) − L(θ−ε)) / 2ε</code>. If they disagree, the backward implementation is wrong.
+    This is slow, so use it only on tiny inputs during development.</p>
+
+    <div class="note"><b>Memory:</b> activations kept for backprop dominate training memory. Gradient
+    checkpointing trades compute for memory by recomputing some forward activations during the
+    backward pass.</div>
+
+    <h2>Common mistakes</h2>
+    <ul>
+      <li><b>Not zeroing gradients.</b> Gradients accumulate across steps.</li>
+      <li><b>Calling <code>backward()</code> on a non-scalar</b> without a gradient argument.</li>
+      <li><b>In-place operations</b> on tensors needed for the backward pass can break autograd.</li>
+      <li><b>Using <code>no_grad()</code> during training</b> by accident; no graph means no gradients.</li>
+      <li><b>Blaming the architecture</b> when the real problem is a detached tensor or a wrong loss.</li>
+    </ul>
+
+    <div class="takeaways">
+      <h2>Key takeaways</h2>
+      <ul>
+        <li>Backprop is reverse-mode automatic differentiation over a computation graph.</li>
+        <li>Each node contributes a local derivative; the chain rule composes them.</li>
+        <li>Forward activations must be stored, which is why training is memory-hungry.</li>
+        <li>Good initialization, normalization, residuals and clipping keep gradients healthy.</li>
+      </ul>
+    </div>
+
+    <p class="terms">Terms: <a href="../glossary.html#backpropagation">backpropagation</a>,
+    <a href="../glossary.html#gradient">gradient</a>,
+    <a href="../glossary.html#memory-leak">memory leak</a></p>
+
+    <div id="lecture-footer"></div>
+  </article>
+
+  <footer>qwazisigm · AI lecture 05 · <a href="../index.html">home</a></footer>
+</div>
+<script src="../assets/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lecture 09 · Sequence Models: RNN, LSTM, GRU — qwazisigm</title>
+<link rel="icon" href="../assets/cat.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-course="ai" data-n="9">
+<div class="wrap">
+  <div id="site-header"></div>
+  <div id="site-crumbs"></div>
+
+  <article class="lecture">
+    <p class="kicker">AI · Lecture 09</p>
+    <h1>Sequence Models: RNN, LSTM, GRU</h1>
+    <p class="lead">Before transformers, sequences were processed one step at a time with a hidden
+    state. Recurrent networks are still useful when data arrives as a stream and memory must stay
+    small.</p>
+
+    <h2>Why it matters</h2>
+    <p>Language, audio, sensor readings and user sessions are sequences. The order matters: “dog
+    bites man” is not “man bites dog”. Recurrent models were the first neural approach that handled
+    variable-length order explicitly.</p>
+
+    <h2>The recurrence</h2>
+    <p>At each time step, the network combines the current input with the previous hidden state:</p>
+    <p><code>hₜ = tanh(Wₓxₜ + W_hhₜ₋₁ + b)</code>.</p>
+    <p>The same weights are reused at every step, so the model can process sequences of any length.
+    The hidden state is a compressed summary of the past. An output layer can read <code>hₜ</code> at
+    every step or only at the end.</p>
+    <p>Training uses backpropagation through time (BPTT): the network is unrolled across the sequence
+    and gradients flow backward through every step.</p>
+
+    <h3>The vanishing-gradient problem</h3>
+    <p>With many steps, the gradient is a long product of matrices and derivatives. Values below one
+    shrink exponentially, so the network forgets the beginning of a long sequence. Values above one
+    explode. Truncating BPTT limits the damage but also limits the learned dependencies.</p>
+
+    <h2>LSTM and GRU</h2>
+    <p>LSTM adds a cell state and gates that control information flow:</p>
+    <table>
+      <tr><th>Gate</th><th>Role</th></tr>
+      <tr><td>Forget</td><td>what to erase from the cell state</td></tr>
+      <tr><td>Input</td><td>what new information to store</td></tr>
+      <tr><td>Output</td><td>what part of the state to expose</td></tr>
+    </table>
+    <p>The cell state has an almost additive update, which gives gradients a shorter path through
+    time. GRU simplifies this to two gates (update and reset) and often performs similarly with fewer
+    parameters.</p>
+
+<pre><code>import torch.nn as nn
+
+encoder = nn.LSTM(
+    input_size=128,
+    hidden_size=256,
+    num_layers=2,
+    batch_first=True,
+    bidirectional=True
+)
+
+output, (h_n, c_n) = encoder(x)   # x: (batch, time, features)
+</code></pre>
+
+    <h2>Sequence-to-sequence and attention</h2>
+    <p>A seq2seq model encodes the input into a fixed vector and decodes the output step by step.
+    The bottleneck is obvious: one vector must hold the whole input. Attention let the decoder look
+    back at every encoder state, and that idea eventually replaced recurrence entirely in
+    transformers.</p>
+
+    <h3>When RNNs still make sense</h3>
+    <ul>
+      <li>Streaming inference where the whole sequence is not available upfront.</li>
+      <li>Tiny models on microcontrollers with strict memory limits.</li>
+      <li>Simple time-series baselines where a small GRU is enough.</li>
+    </ul>
+    <p>For long-range language modeling, transformers are usually better. For short sensor windows,
+    a 1D CNN or a small GRU can be cheaper and just as accurate.</p>
+
+    <div class="note"><b>Padding and masking:</b> batches contain sequences of different lengths.
+    Padding keeps tensors rectangular, but the loss and attention must ignore padded positions.
+    Otherwise the model learns from artificial zeros.</div>
+
+    <h2>Common mistakes</h2>
+    <ul>
+      <li><b>Forgetting <code>batch_first</code>.</b> PyTorch RNNs default to (time, batch, features).</li>
+      <li><b>Using the last output with padding.</b> The true last token may be earlier; use lengths.</li>
+      <li><b>Unbounded BPTT.</b> Long sequences blow up memory and gradients.</li>
+      <li><b>Assuming recurrence is obsolete.</b> It is still a good fit for streaming and tiny devices.</li>
+    </ul>
+
+    <div class="takeaways">
+      <h2>Key takeaways</h2>
+      <ul>
+        <li>RNNs process sequences step by step with a shared hidden state.</li>
+        <li>Plain RNNs struggle with long dependencies; LSTM and GRU gates mitigate this.</li>
+        <li>Seq2seq bottlenecks motivated attention and then transformers.</li>
+        <li>Use recurrence when streaming, memory or latency constraints favor it.</li>
+      </ul>
+    </div>
+
+    <p class="terms">Terms: <a href="../glossary.html#gradient">gradient</a>,
+    <a href="../glossary.html#attention">attention</a>,
+    <a href="../glossary.html#context-window">context window</a></p>
+
+    <div id="lecture-footer"></div>
+  </article>
+
+  <footer>qwazisigm · AI lecture 09 · <a href="../index.html">home</a></footer>
+</div>
+<script src="../assets/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lecture 02 · Types and Number Representation — qwazisigm</title>
+<link rel="icon" href="../assets/cat.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-course="programming" data-n="2">
+<div class="wrap">
+  <div id="site-header"></div>
+  <div id="site-crumbs"></div>
+
+  <article class="lecture">
+    <p class="kicker">Programming · Lecture 02</p>
+    <h1>Types and Number Representation</h1>
+    <p class="lead">Computers do not store “numbers” or “text”. They store bits. Types are the contract
+    that tells the machine how to interpret those bits — and what happens when the interpretation
+    breaks.</p>
+
+    <h2>Why it matters</h2>
+    <p>Integer overflow, floating-point rounding and encoding bugs appear in every language. They are
+    behind broken payments, wrong sensor readings, security holes and “impossible” test failures.
+    Understanding the representation makes the behavior predictable.</p>
+
+    <h2>Integers</h2>
+    <p>An unsigned 8-bit integer holds 0–255. A signed integer usually uses two's complement, where
+    the highest bit indicates a negative value: −128 to 127 for 8 bits. Addition is the same bitwise
+    operation for both; only the interpretation differs.</p>
+    <p>Unsigned overflow wraps modulo <code>2^n</code>. Signed overflow is undefined behavior in C and
+    C++. The compiler may assume it never happens and optimize accordingly, so the result can be
+    anything.</p>
+<pre><code>#include &lt;stdint.h&gt;
+#include &lt;limits.h&gt;
+
+uint8_t a = 255;
+a = a + 1;              // 0, defined wraparound
+
+int b = INT_MAX;
+b = b + 1;              // undefined behavior — do not rely on it</code></pre>
+    <p>Use unsigned types for bit masks and sizes, signed types for arithmetic that can go negative,
+    and explicit-width types (<code>uint32_t</code>) when the layout matters.</p>
+
+    <h2>Floating point</h2>
+    <p>IEEE 754 represents a number as sign, exponent and mantissa. It can represent a huge range, but
+    not every decimal exactly. <code>0.1 + 0.2</code> is not exactly <code>0.3</code> in binary
+    floating point.</p>
+    <table>
+      <tr><th>Type</th><th>Typical size</th><th>Precision</th></tr>
+      <tr><td>float</td><td>32 bits</td><td>~7 decimal digits</td></tr>
+      <tr><td>double</td><td>64 bits</td><td>~15–16 decimal digits</td></tr>
+    </table>
+    <p>Never compare floats with <code>==</code>. Compare with a tolerance, or use integer cents for
+    money. Accumulating millions of small floats loses precision; summing in a different order can
+    change the result.</p>
+    <p>Special values exist: <code>NaN</code> is not equal to anything, including itself;
+    <code>+inf</code> and <code>-inf</code> propagate through arithmetic. Check for them explicitly.</p>
+
+    <h2>Text and encoding</h2>
+    <p>A character is not a byte. Unicode assigns code points; UTF-8 encodes them into 1–4 bytes.
+    ASCII is a subset. A string's length in bytes is not its length in characters, and indexing by
+    byte can split a multi-byte character.</p>
+    <p>Always specify the encoding when reading or writing text. “Mojibake” is usually UTF-8 bytes
+    interpreted as Latin-1 or Windows-1252.</p>
+
+    <h2>Endianness and casting</h2>
+    <p>Multi-byte integers can be stored least-significant byte first (little-endian) or most
+    significant first (big-endian). Network protocols define a byte order; file formats do too. When
+    exchanging binary data, convert explicitly.</p>
+    <p>Casts change interpretation. Casting a pointer to a different type can violate alignment and
+    strict aliasing rules. Casting a negative signed value to unsigned is defined but often
+    surprising. Prefer explicit conversions and compiler warnings.</p>
+
+    <div class="note"><b>Money:</b> use integer minor units (cents) or a decimal library. Binary
+    floating point is the wrong tool for exact decimal accounting.</div>
+
+    <h2>Common mistakes</h2>
+    <ul>
+      <li><b>Assuming <code>int</code> is 32 bits.</b> Use fixed-width types when size matters.</li>
+      <li><b>Comparing floats exactly.</b> Use an epsilon and understand its scale.</li>
+      <li><b>Mixing signed and unsigned.</b> The signed value can silently become huge.</li>
+      <li><b>Confusing bytes and characters.</b> Unicode is variable-width.</li>
+    </ul>
+
+    <div class="takeaways">
+      <h2>Key takeaways</h2>
+      <ul>
+        <li>Integers have fixed widths; signed overflow is undefined in C and C++.</li>
+        <li>Floating point is approximate and has special values such as NaN.</li>
+        <li>Text needs an encoding; UTF-8 is variable-width.</li>
+        <li>Endianness and casts change how the same bits are interpreted.</li>
+      </ul>
+    </div>
+
+    <p class="terms">Terms: <a href="../glossary.html#undefined-behavior">undefined behavior</a>,
+    <a href="../glossary.html#buffer-overflow">buffer overflow</a>,
+    <a href="../glossary.html#abi">ABI</a></p>
+
+    <div id="lecture-footer"></div>
+  </article>
+
+  <footer>qwazisigm · programming lecture 02 · <a href="../index.html">home</a></footer>
+</div>
+<script src="../assets/site.js"></script>
+</body>
+</html>

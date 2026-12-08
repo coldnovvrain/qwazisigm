@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lecture 18 · Security Fundamentals — qwazisigm</title>
+<link rel="icon" href="../assets/cat.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-course="programming" data-n="18">
+<div class="wrap">
+  <div id="site-header"></div>
+  <div id="site-crumbs"></div>
+
+  <article class="lecture">
+    <p class="kicker">Programming · Lecture 18</p>
+    <h1>Security Fundamentals</h1>
+    <p class="lead">Security is not a feature added at the end. It is a property of how data flows,
+    who is allowed to do what, and what happens when an input is hostile.</p>
+
+    <h2>Why it matters</h2>
+    <p>Every network service, CLI tool and dependency is an attack surface. A single injection,
+    leaked secret or missing authorization check can expose an entire system. Most breaches exploit
+    known classes of mistakes, not exotic zero-days.</p>
+
+    <h2>Think in threats</h2>
+    <p>Ask four questions: what are we protecting, who might attack it, how could they get in, and
+    what happens if they do? A simple threat model is more useful than a long checklist. Trust
+    boundaries — browser to server, service to database, user to admin — are where controls belong.</p>
+
+    <h2>Input is hostile</h2>
+    <p>Validate at the boundary: type, length, range, format. Reject early. Validation is not a
+    substitute for output encoding and parameterized queries; it is one layer.</p>
+    <ul>
+      <li><b>SQL injection:</b> use parameterized queries, never string concatenation.</li>
+      <li><b>Command injection:</b> avoid shell interpolation; pass argument arrays.</li>
+      <li><b>Path traversal:</b> normalize paths and enforce an allowed root.</li>
+      <li><b>XSS:</b> escape output in HTML contexts; use a templating engine that does it by default.</li>
+      <li><b>CSRF:</b> use anti-CSRF tokens and SameSite cookies.</li>
+    </ul>
+<pre><code>// good: parameterized
+cursor.execute(
+    "SELECT * FROM users WHERE email = %s",
+    (email,)
+)</code></pre>
+
+    <h2>Authentication and authorization</h2>
+    <p>Authentication proves identity; authorization decides what that identity may do. Both are
+    required. Check authorization on the server for every sensitive action, even if the UI hides the
+    button.</p>
+    <p>Passwords should be hashed with a slow, salted algorithm such as Argon2id or bcrypt. Never
+    store plaintext or fast hashes like MD5/SHA-1. Sessions need expiry, rotation and secure cookie
+    flags.</p>
+
+    <h2>Secrets and cryptography</h2>
+    <p>Do not put secrets in source code, client bundles or logs. Use a secret manager or environment
+    injection, rotate credentials and limit their scope. Hashing is one-way; encryption is reversible
+    with a key. Use established libraries and protocols; do not invent crypto.</p>
+    <p>TLS protects data in transit and authenticates the server. Certificate validation must stay
+    enabled. Encryption at rest protects stolen disks but not a compromised application.</p>
+
+    <h2>Dependencies and supply chain</h2>
+    <p>Most code is third-party. Pin versions with a lockfile, review updates, monitor advisories and
+    remove unused packages. A malicious dependency can run with your privileges; sandboxing and least
+    privilege reduce the blast radius.</p>
+
+    <div class="note"><b>Least privilege:</b> a service should have only the permissions it needs.
+    If an attacker compromises it, the damage is bounded by that scope.</div>
+
+    <h2>Common mistakes</h2>
+    <ul>
+      <li><b>Trusting the client.</b> Validation in the browser is UX, not security.</li>
+      <li><b>Rolling your own crypto.</b> Use vetted libraries and standard protocols.</li>
+      <li><b>Logging tokens and passwords.</b> Logs are often less protected than the database.</li>
+      <li><b>No rate limiting.</b> Brute force and abuse become trivial.</li>
+    </ul>
+
+    <div class="takeaways">
+      <h2>Key takeaways</h2>
+      <ul>
+        <li>Model threats and trust boundaries before choosing controls.</li>
+        <li>Validate input, parameterize queries and encode output.</li>
+        <li>Authenticate identity and authorize every sensitive action on the server.</li>
+        <li>Protect secrets, pin dependencies and apply least privilege.</li>
+      </ul>
+    </div>
+
+    <p class="terms">Terms: <a href="../glossary.html#rate-limiting">rate limiting</a>,
+    <a href="../glossary.html#supply-chain">supply chain</a>,
+    <a href="../glossary.html#observability">observability</a></p>
+
+    <div id="lecture-footer"></div>
+  </article>
+
+  <footer>qwazisigm · programming lecture 18 · <a href="../index.html">home</a></footer>
+</div>
+<script src="../assets/site.js"></script>
+</body>
+</html>

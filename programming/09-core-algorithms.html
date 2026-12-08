@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lecture 09 · Core Algorithms — qwazisigm</title>
+<link rel="icon" href="../assets/cat.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-course="programming" data-n="9">
+<div class="wrap">
+  <div id="site-header"></div>
+  <div id="site-crumbs"></div>
+
+  <article class="lecture">
+    <p class="kicker">Programming · Lecture 09</p>
+    <h1>Core Algorithms</h1>
+    <p class="lead">Most useful algorithms are variations of a few ideas: divide the problem, search a
+    sorted space, traverse a graph, or reuse overlapping subproblems. Learn the invariants, not just
+    the code.</p>
+
+    <h2>Why it matters</h2>
+    <p>Real systems are full of sorting, searching, scheduling and dependency graphs. Knowing the
+    standard tools prevents reinventing them badly — and helps you recognize when a problem has a
+    known shape.</p>
+
+    <h2>Sorting</h2>
+    <table>
+      <tr><th>Algorithm</th><th>Average</th><th>Worst</th><th>Stable</th></tr>
+      <tr><td>Quicksort</td><td>O(n log n)</td><td>O(n²)</td><td>no</td></tr>
+      <tr><td>Mergesort</td><td>O(n log n)</td><td>O(n log n)</td><td>yes</td></tr>
+      <tr><td>Heapsort</td><td>O(n log n)</td><td>O(n log n)</td><td>no</td></tr>
+      <tr><td>Timsort</td><td>O(n log n)</td><td>O(n log n)</td><td>yes</td></tr>
+    </table>
+    <p>Stability preserves the relative order of equal keys, which matters when sorting by one field
+    after another. Quicksort is fast in practice but needs a good pivot strategy to avoid quadratic
+    behavior on sorted input.</p>
+
+    <h2>Binary search</h2>
+    <p>Binary search finds a value in a sorted array by halving the interval. The invariant is the
+    key: the answer is always inside <code>[low, high]</code>. Get the boundary updates wrong and the
+    loop either misses the answer or never ends.</p>
+<pre><code>int lower_bound(const int *a, int n, int target) {
+    int low = 0, high = n;          // answer in [low, high]
+    while (low &lt; high) {
+        int mid = low + (high - low) / 2;
+        if (a[mid] &lt; target) low = mid + 1;
+        else                 high = mid;
+    }
+    return low;                     // first element >= target
+}</code></pre>
+    <p><code>lower_bound</code> is more useful than “find exact match”: it also tells you where to
+    insert and how many elements are smaller.</p>
+
+    <h2>Graph traversal</h2>
+    <p>Breadth-first search explores by distance and finds shortest paths in unweighted graphs. Depth-
+    first search explores deeply and is the basis for topological sort and cycle detection. Dijkstra's
+    algorithm finds shortest paths with non-negative weights using a priority queue.</p>
+<pre><code>queue.push(start);
+visited[start] = true;
+
+while (!queue.empty()) {
+    node = queue.pop();
+    for (next : node.neighbors) {
+        if (!visited[next]) {
+            visited[next] = true;
+            distance[next] = distance[node] + 1;
+            queue.push(next);
+        }
+    }
+}</code></pre>
+
+    <h3>Dynamic programming</h3>
+    <p>DP applies when a problem has overlapping subproblems and an optimal substructure. Define the
+    state, the transition and the base case. Memoization computes top-down and caches results;
+    tabulation fills a table bottom-up and often uses less stack.</p>
+    <p>If the state is unclear, the solution will be wrong. Start by writing the recurrence in words,
+    then decide how to store it.</p>
+
+    <h2>Greedy algorithms</h2>
+    <p>A greedy algorithm makes the locally best choice and never reconsiders. It is correct only when
+    the problem has an exchange argument: any optimal solution can be transformed to include the
+    greedy choice. Interval scheduling works; general knapsack does not.</p>
+
+    <div class="note"><b>Use the library:</b> standard sort, binary search and priority queues are
+    heavily optimized and tested. Write your own only to learn or when the library's contract does
+    not fit.</div>
+
+    <h2>Common mistakes</h2>
+    <ul>
+      <li><b>Binary search on unsorted data.</b> The invariant does not hold.</li>
+      <li><b>Overflow in <code>(low + high) / 2</code>.</b> Use <code>low + (high − low) / 2</code>.</li>
+      <li><b>Forgetting to mark visited.</b> Graph traversal loops forever or explodes in memory.</li>
+      <li><b>Applying greedy without proof.</b> A locally good choice can be globally wrong.</li>
+    </ul>
+
+    <div class="takeaways">
+      <h2>Key takeaways</h2>
+      <ul>
+        <li>Sorting choice depends on stability, worst-case guarantees and data shape.</li>
+        <li>Binary search is an invariant problem; define the interval precisely.</li>
+        <li>BFS gives shortest unweighted paths; DFS supports structure and cycle analysis.</li>
+        <li>DP needs a clear state and recurrence; greedy needs a correctness argument.</li>
+      </ul>
+    </div>
+
+    <p class="terms">Terms: <a href="../glossary.html#b-tree">B-tree</a>,
+    <a href="../glossary.html#cache-locality">cache locality</a>,
+    <a href="../glossary.html#profiler">profiler</a></p>
+
+    <div id="lecture-footer"></div>
+  </article>
+
+  <footer>qwazisigm · programming lecture 09 · <a href="../index.html">home</a></footer>
+</div>
+<script src="../assets/site.js"></script>
+</body>
+</html>

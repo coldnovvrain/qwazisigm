@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lecture 07 · Evaluation and Metrics — qwazisigm</title>
+<link rel="icon" href="../assets/cat.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-course="ai" data-n="7">
+<div class="wrap">
+  <div id="site-header"></div>
+  <div id="site-crumbs"></div>
+
+  <article class="lecture">
+    <p class="kicker">AI · Lecture 07</p>
+    <h1>Evaluation and Metrics</h1>
+    <p class="lead">A model is not “good” in the abstract. It is good at a task, under a metric, on a
+    distribution. Choose the metric carelessly and you will optimize the wrong thing with great
+    confidence.</p>
+
+    <h2>Why it matters</h2>
+    <p>Metrics are how you decide whether a change helped. If the metric does not reflect the real
+    cost of errors, the model will happily exploit the gap. A spam filter that blocks every email has
+    perfect recall and is useless.</p>
+
+    <h2>Classification metrics</h2>
+    <p>Start with the confusion matrix: true positives, false positives, true negatives and false
+    negatives. Everything else is a summary of those four numbers.</p>
+    <table>
+      <tr><th>Metric</th><th>Formula</th><th>Answers</th></tr>
+      <tr><td>Precision</td><td>TP / (TP + FP)</td><td>When the model says yes, how often is it right?</td></tr>
+      <tr><td>Recall</td><td>TP / (TP + FN)</td><td>Of all real positives, how many did it find?</td></tr>
+      <tr><td>F1</td><td>2PR / (P + R)</td><td>Harmonic mean of precision and recall.</td></tr>
+      <tr><td>Accuracy</td><td>(TP + TN) / total</td><td>Overall correctness; misleading under imbalance.</td></tr>
+    </table>
+    <p>ROC-AUC summarizes ranking across all thresholds. It is useful when classes are balanced and
+    both errors matter. When positives are rare, the precision–recall curve is usually more
+    informative: a high ROC-AUC can hide many false positives.</p>
+
+    <h3>Calibration</h3>
+    <p>A model is calibrated if predictions of 0.8 are correct about 80% of the time. Calibration
+    matters when probabilities drive decisions, not just rankings. Temperature scaling is a simple
+    post-hoc fix.</p>
+
+    <h2>Regression metrics</h2>
+    <ul>
+      <li><b>MAE:</b> average absolute error, in the same units as the target.</li>
+      <li><b>RMSE:</b> square root of mean squared error, punishes large errors more.</li>
+      <li><b>R²:</b> fraction of variance explained relative to predicting the mean.</li>
+    </ul>
+    <p>Report a baseline. RMSE of 10 means nothing until you know that predicting the mean gives 25.</p>
+
+    <h2>Evaluating generation and ranking</h2>
+    <p>For text generation, exact match is brittle; BLEU and ROUGE correlate weakly with human
+    judgment. For retrieval, use recall@k, precision@k, MRR and nDCG. For agents, evaluate the final
+    task outcome and the trajectory: did it use the right tools, recover from errors, and stay within
+    limits?</p>
+    <p>Human evaluation is expensive but often necessary. If you use a model as a judge, validate the
+    judge against humans and watch for position bias, verbosity bias and self-preference.</p>
+
+    <h2>Making numbers trustworthy</h2>
+    <ul>
+      <li><b>Held-out test set.</b> Touch it once, at the end.</li>
+      <li><b>Multiple runs.</b> Report mean and spread across seeds; one run is an anecdote.</li>
+      <li><b>Confidence intervals.</b> A 1% difference on 200 examples is usually noise.</li>
+      <li><b>Same conditions.</b> Compare models on the same data, prompt, preprocessing and hardware.</li>
+      <li><b>Task-specific evals.</b> Public benchmarks can be contaminated; build a small set from your own domain.</li>
+    </ul>
+
+    <div class="note"><b>Goodhart's law:</b> when a measure becomes a target, it stops being a good
+    measure. Models and teams both learn to game the metric. Keep a qualitative review in the loop.</div>
+
+    <h2>Common mistakes</h2>
+    <ul>
+      <li><b>Reporting accuracy on imbalanced data.</b> It hides the failure mode that matters.</li>
+      <li><b>Tuning on test.</b> The reported score becomes fiction.</li>
+      <li><b>Ignoring the cost of false positives and false negatives.</b> The “best” threshold depends on the application.</li>
+      <li><b>Comparing numbers from different splits or prompts.</b> That is not a comparison.</li>
+    </ul>
+
+    <div class="takeaways">
+      <h2>Key takeaways</h2>
+      <ul>
+        <li>Choose metrics that encode the real cost of errors.</li>
+        <li>Use a confusion matrix and report precision/recall, not just accuracy.</li>
+        <li>Keep a clean test set and report variance across runs.</li>
+        <li>Benchmarks are evidence, not proof; your own task eval matters more.</li>
+      </ul>
+    </div>
+
+    <p class="terms">Terms: <a href="../glossary.html#eval">eval</a>,
+    <a href="../glossary.html#data-leakage">data leakage</a>,
+    <a href="../glossary.html#slo">SLO</a></p>
+
+    <div id="lecture-footer"></div>
+  </article>
+
+  <footer>qwazisigm · AI lecture 07 · <a href="../index.html">home</a></footer>
+</div>
+<script src="../assets/site.js"></script>
+</body>
+</html>

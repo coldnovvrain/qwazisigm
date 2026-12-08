@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lecture 10 · Concurrency and Synchronization — qwazisigm</title>
+<link rel="icon" href="../assets/cat.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-course="programming" data-n="10">
+<div class="wrap">
+  <div id="site-header"></div>
+  <div id="site-crumbs"></div>
+
+  <article class="lecture">
+    <p class="kicker">Programming · Lecture 10</p>
+    <h1>Concurrency and Synchronization</h1>
+    <p class="lead">Concurrency is about dealing with several things at once. Parallelism is about
+    doing them at once. Both introduce the same hard problem: shared state without a clear ordering.</p>
+
+    <h2>Why it matters</h2>
+    <p>Race conditions are among the most expensive bugs in software: they are intermittent,
+    environment-dependent and often invisible in tests. A service can pass every test and corrupt
+    data under real load.</p>
+
+    <h2>Processes and threads</h2>
+    <p>A process has its own address space and resources. A thread shares the process's memory with
+    other threads but has its own stack and registers. Threads are cheaper to create than processes
+    and communicate through shared memory, which is exactly what makes synchronization necessary.</p>
+    <p>Context switches save and restore thread state. Too many threads cause scheduling overhead and
+    cache thrashing; thread pools bound the number of workers.</p>
+
+    <h2>Race conditions</h2>
+    <p>A race condition occurs when the result depends on timing. A data race is more specific: two
+    threads access the same memory, at least one writes, and there is no synchronization. In C and C++
+    a data race is undefined behavior.</p>
+<pre><code>// two threads run this
+counter++;   // read, add, write — not atomic
+</code></pre>
+    <p>Both threads can read the same old value, add one and write the same result. One increment is
+    lost. A mutex or an atomic operation fixes it; a comment saying “only one thread uses this” does
+    not.</p>
+
+    <h2>Synchronization primitives</h2>
+    <table>
+      <tr><th>Primitive</th><th>Purpose</th></tr>
+      <tr><td>Mutex</td><td>mutual exclusion for a critical section</td></tr>
+      <tr><td>Semaphore</td><td>limit concurrent access; signal availability</td></tr>
+      <tr><td>Condition variable</td><td>wait until a predicate becomes true</td></tr>
+      <tr><td>Atomic</td><td>indivisible read-modify-write; lock-free building block</td></tr>
+      <tr><td>Read-write lock</td><td>many readers or one writer</td></tr>
+    </table>
+    <p>Always wait on a condition variable in a loop, because spurious wakeups are allowed. Hold the
+    lock only while touching shared state, not while doing I/O or expensive work.</p>
+
+    <h3>Atomics and memory ordering</h3>
+    <p>Atomics guarantee that an operation is indivisible, but not automatically that other memory
+    writes are visible in a particular order. Memory ordering (acquire/release/relaxed) controls
+    visibility. If you do not understand it, prefer a mutex; lock-free code is easy to get subtly
+    wrong.</p>
+
+    <h2>Deadlock and friends</h2>
+    <ul>
+      <li><b>Deadlock:</b> threads wait forever for locks held by each other. Prevent it with a global lock order or lock-free design.</li>
+      <li><b>Livelock:</b> threads keep retrying and make no progress.</li>
+      <li><b>Starvation:</b> one thread never gets the resource because others keep winning.</li>
+    </ul>
+    <p>A classic deadlock: thread A locks X then Y; thread B locks Y then X. If both acquire their
+    first lock, neither can proceed. Impose an ordering: always lock X before Y.</p>
+
+    <h2>Patterns that scale</h2>
+    <p><b>Producer–consumer</b> uses a bounded queue; backpressure stops producers when the queue is
+    full. <b>Thread pool</b> reuses workers and limits concurrency. <b>Actor model</b> gives each
+    actor a mailbox and no shared mutable state, trading locks for message passing.</p>
+
+    <div class="note"><b>Test under stress:</b> run with many threads, randomized delays and race
+    detectors (ThreadSanitizer, helgrind). A single successful run says nothing about correctness.</div>
+
+    <h2>Common mistakes</h2>
+    <ul>
+      <li><b>Assuming <code>++</code> is atomic.</b> It is a read-modify-write.</li>
+      <li><b>Holding a lock during I/O.</b> Latency becomes serialized for everyone.</li>
+      <li><b>Inconsistent lock order.</b> The most common cause of deadlock.</li>
+      <li><b>Using sleeps instead of synchronization.</b> Timing assumptions fail under load.</li>
+    </ul>
+
+    <div class="takeaways">
+      <h2>Key takeaways</h2>
+      <ul>
+        <li>Threads share memory; shared mutable state requires synchronization.</li>
+        <li>Races are timing-dependent and often invisible without stress testing.</li>
+        <li>Mutexes protect critical sections; atomics require a memory-ordering model.</li>
+        <li>Prevent deadlock with lock ordering and bounded waits.</li>
+      </ul>
+    </div>
+
+    <p class="terms">Terms: <a href="../glossary.html#race-condition">race condition</a>,
+    <a href="../glossary.html#deadlock">deadlock</a>,
+    <a href="../glossary.html#atomic-operation">atomic operation</a></p>
+
+    <div id="lecture-footer"></div>
+  </article>
+
+  <footer>qwazisigm · programming lecture 10 · <a href="../index.html">home</a></footer>
+</div>
+<script src="../assets/site.js"></script>
+</body>
+</html>

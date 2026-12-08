@@ -1,57 +1,54 @@
-# qwazisigm — личный учебный сайт
+# qwazisigm — instructions for AI agents
 
-Этот файл читают ИИ-агенты, когда работают в этой папке. Если пользователь пишет
-«qwazisigm» — речь об этом сайте.
+This file is read by AI agents working in this folder. If the user says “qwazisigm”, they mean this
+site.
 
-## Что это
+## What this is
 
-Статический учебный сайт для одного человека: конспекты по embedded, ИИ-агентам и
-программированию. Без сервера, без сборки, без внешних зависимостей.
-Открывается двойным щелчком по `index.html`.
+A static, English-language study site with 40 lectures: 20 on AI and machine learning, 20 on
+programming and systems, plus a searchable glossary. No build step, no server, no external
+dependencies. It opens by double-clicking `index.html` and is published on GitHub Pages.
 
-## Структура
+Live: https://coldnovvrain.github.io/qwazisigm/
+Repository: https://github.com/coldnovvrain/qwazisigm
+
+## Structure
 
 ```
-index.html                    главная: карточки модулей + прогресс
-modules/embedded-lecture.html лекция по встраиваемым системам
-modules/embedded.html         тесты по embedded
-modules/ai-lecture.html       лекция: ИИ, агенты, оркестрация
-modules/ai.html               тесты по ИИ
-modules/neural-lecture.html   углублённая лекция по нейросетям
-modules/neural.html           тесты по нейросетям
-modules/programming-lecture.html лекция по программированию
-modules/programming.html      тесты по программированию
-modules/motivation.html       цитаты из «Наруто» + правила учёбы
-assets/style.css              оформление: светло-розовое, пиксельные акценты
-assets/app.js                 прогресс в localStorage + Шикамару
-assets/cat.svg                пиксельный котик
-assets/shikamaru.svg          пиксельный Шикамару, лежит в углу
+index.html                  home: course cards and generated lecture lists
+ai/                         20 AI lectures, 01-… to 20-…
+programming/                20 programming lectures, 01-… to 20-…
+glossary.html               searchable glossary with anchors
+assets/style.css            pink pixel-styled layout
+assets/site.js              catalogue, header/nav, prev-next, read tracking, Shikamaru
+assets/cat.svg              pixel cat
+assets/shikamaru.svg        pixel Shikamaru
 ```
 
-## Правила работы
+The catalogue in `assets/site.js` is the source of truth for lecture slugs and titles. It renders
+the home page, breadcrumbs and prev/next links.
 
-1. **Стиль:** светло-розовая палитра, пиксельные котики, крупные скруглённые карточки.
-   Никаких внешних шрифтов, CDN и аналитики — всё локально.
-2. **Лекции и тесты отдельно:** объяснения живут в `modules/*-lecture.html`, галочки — в
-   `modules/<модуль>.html`. Не смешивать их на одной странице.
-3. **Формат лекции:** «зачем это нужно» → «как устроено» → «что проверить» → «словарь».
-   Короткие абзацы, таблицы, примеры кода.
-4. **Прогресс:** каждая тема — `<input type="checkbox" class="check-box" data-id="...">`.
-   При добавлении тем обновить `data-progress-total` в карточке на главной.
-5. **Новый модуль:** лекция + тесты в `modules/`, карточка на главной, ссылка в футере.
-6. **Шикамару:** виджет добавляется из `app.js` на всех страницах, отдельную разметку не писать.
-   Он показывает прогресс модуля (или общий на главной) и реагирует на галочки.
+## Rules
 
-## Публикация и приватность
+1. **English only on the site.** All visible text, headings, code comments and glossary entries are
+   in English.
+2. **No tests, quizzes or checkboxes.** Lectures only. Do not add test pages or progress bars.
+3. **No “advanced” or “deep dive” labels in titles.** Just name the topic.
+4. **No external dependencies:** no CDNs, web fonts, analytics or third-party scripts.
+5. **Style:** light pink palette, pixel cat and Shikamaru, large rounded cards. Keep the existing
+   look.
+6. **Lecture format:** why it matters → core explanation with examples → common mistakes →
+   “Key takeaways” → glossary term links.
+7. **New lecture:** add the HTML file, then add its slug and title to the matching course array in
+   `assets/site.js` at the same index. Update the glossary if you introduce a new term.
+8. **Deployment:** commit and `git push`. GitHub Pages rebuilds automatically. No build command.
 
-- Сайт опубликован на GitHub Pages: https://coldnovvrain.github.io/qwazisigm/
-- Репозиторий: https://github.com/coldnovvrain/qwazisigm (публичный).
-- Обновление: commit → `git push`. GitHub Pages пересоберёт сайт сам (1–2 минуты).
-- Сайт **не входит** в проект `Baranavichy-AI` и не должен упоминаться в нём.
-- Сайт публичный: не добавлять личные данные, секреты и токены.
-- Прогресс хранится только в localStorage браузера, на сервер ничего не уходит.
-- Не запускать локальный HTTP-сервер без явной просьбы пользователя.
+## Privacy
 
-## Как отвечать
+- The site and repository are public. Never add secrets, tokens or personal data.
+- Reading progress is stored only in `localStorage` in the reader's browser.
+- The site is independent of `Baranavichy-AI` and must not be mentioned there.
 
-По-русски, коротко, по делу. Не пересказывать этот файл пользователю — просто следовать ему.
+## How to respond
+
+Reply to the user in Russian, briefly and to the point. Do not repeat this file back to them.

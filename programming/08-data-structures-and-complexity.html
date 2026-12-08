@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lecture 08 · Data Structures and Complexity — qwazisigm</title>
+<link rel="icon" href="../assets/cat.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-course="programming" data-n="8">
+<div class="wrap">
+  <div id="site-header"></div>
+  <div id="site-crumbs"></div>
+
+  <article class="lecture">
+    <p class="kicker">Programming · Lecture 08</p>
+    <h1>Data Structures and Complexity</h1>
+    <p class="lead">Choosing a data structure is choosing which operations are cheap and which are
+    expensive. Big-O describes the trend; cache behavior and constants decide the real winner.</p>
+
+    <h2>Why it matters</h2>
+    <p>A list that is perfect for ten items can destroy a service with a million. A hash map makes
+    lookups fast but loses ordering. An array is simple, predictable and often faster than a “better”
+    structure because it is contiguous in memory.</p>
+
+    <h2>Complexity in one page</h2>
+    <p>Big-O describes how work grows with input size, ignoring constants. <code>O(1)</code> is
+    constant, <code>O(log n)</code> halves the problem, <code>O(n)</code> scans, <code>O(n log n)</code>
+    sorts, <code>O(n²)</code> compares pairs.</p>
+    <p>Distinguish worst case, average case and amortized cost. A dynamic array append is
+    <code>O(1)</code> amortized: occasionally it reallocates and copies, but the average over many
+    appends is constant.</p>
+
+    <h2>The core structures</h2>
+    <table>
+      <tr><th>Structure</th><th>Good at</th><th>Weak at</th></tr>
+      <tr><td>Array</td><td>indexing, iteration, cache locality</td><td>insert/delete in the middle</td></tr>
+      <tr><td>Linked list</td><td>splicing at known nodes</td><td>random access, cache locality</td></tr>
+      <tr><td>Hash map</td><td>average O(1) lookup by key</td><td>ordering, range queries, worst-case collisions</td></tr>
+      <tr><td>Balanced tree</td><td>ordered operations, range scans</td><td>pointer chasing, more memory</td></tr>
+      <tr><td>Heap</td><td>min/max in O(1), insert O(log n)</td><td>searching arbitrary elements</td></tr>
+      <tr><td>Trie</td><td>prefix search, autocomplete</td><td>memory for sparse alphabets</td></tr>
+    </table>
+
+    <h3>Hash maps</h3>
+    <p>A hash function turns a key into an index. Collisions are resolved by chaining or open
+    addressing. Average lookup is O(1), but a bad hash or adversarial input can degrade to O(n).
+    Iteration order is usually unspecified; do not depend on it.</p>
+    <p>Open addressing stores entries directly in the table and probes for the next free slot. It is
+    cache-friendly but sensitive to load factor. Chaining stores buckets of entries and is simpler to
+    delete from.</p>
+
+    <h3>Trees and heaps</h3>
+    <p>Balanced search trees keep keys sorted and guarantee <code>O(log n)</code> search, insert and
+    delete. They support range queries that hash maps cannot. A heap is a partially ordered tree stored
+    in an array; it is the standard priority queue.</p>
+
+    <h2>Constants and cache locality</h2>
+    <p>An array of structs is contiguous, so iterating it uses cache lines efficiently. A linked list
+    jumps between allocations and pays a cache miss per node. For small N, a linear scan over an array
+    often beats a hash map because hashing and pointer chasing cost more than a few comparisons.</p>
+    <p>Measure with realistic sizes. Asymptotic analysis tells you what happens at scale; profiling
+    tells you where the constant factors are.</p>
+
+    <div class="note"><b>Choose by operation mix:</b> if you mostly append and iterate, use an array.
+    If you need fast lookup by key, use a hash map. If you need sorted order and range scans, use a
+    tree. Do not pick a structure because it sounds sophisticated.</div>
+
+    <h2>Common mistakes</h2>
+    <ul>
+      <li><b>Using a list for indexed access.</b> O(n) per lookup hides in small tests.</li>
+      <li><b>Mutating a hash map key.</b> The entry becomes unreachable.</li>
+      <li><b>Ignoring memory overhead.</b> Hash maps and trees have per-entry metadata.</li>
+      <li><b>Optimizing asymptotics while ignoring constants.</b> A cache-friendly O(n) can beat a pointer-heavy O(log n).</li>
+    </ul>
+
+    <div class="takeaways">
+      <h2>Key takeaways</h2>
+      <ul>
+        <li>Big-O describes growth; constants and memory layout decide real performance.</li>
+        <li>Arrays are the default; reach for hash maps and trees for specific access patterns.</li>
+        <li>Amortized cost matters for dynamic arrays and hash tables.</li>
+        <li>Measure at realistic scale before optimizing.</li>
+      </ul>
+    </div>
+
+    <p class="terms">Terms: <a href="../glossary.html#cache-locality">cache locality</a>,
+    <a href="../glossary.html#b-tree">B-tree</a>,
+    <a href="../glossary.html#bloom-filter">Bloom filter</a></p>
+
+    <div id="lecture-footer"></div>
+  </article>
+
+  <footer>qwazisigm · programming lecture 08 · <a href="../index.html">home</a></footer>
+</div>
+<script src="../assets/site.js"></script>
+</body>
+</html>

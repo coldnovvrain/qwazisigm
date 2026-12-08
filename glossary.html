@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glossary — qwazisigm</title>
+<link rel="icon" href="assets/cat.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="glossary">
+<div class="wrap">
+
+  <div id="site-header"></div>
+
+  <div class="crumbs"><a href="index.html">home</a> / glossary</div>
+
+  <section class="glossary">
+    <h1>Glossary</h1>
+    <p>Terms that are easy to nod along to and hard to explain. Search by word or definition.
+    If a lecture uses a term you cannot define, this is the place to start.</p>
+
+    <input class="search" id="glossary-search" type="search" placeholder="Search terms, e.g. idempotency, deadlock, attention…" autocomplete="off">
+    <div class="search-info" id="glossary-count"></div>
+    <p class="empty" id="glossary-empty">No terms match that search.</p>
+
+    <h2>Systems, memory &amp; performance</h2>
+    <dl>
+      <div class="term" data-term="undefined behavior"><dt id="undefined-behavior">Undefined behavior</dt>
+        <dd>A situation the language standard does not define, so the compiler may do anything: crash, silently corrupt data, or optimize the code away. Signed integer overflow in C and C++ is the classic example.</dd></div>
+      <div class="term" data-term="buffer overflow"><dt id="buffer-overflow">Buffer overflow</dt>
+        <dd>Writing past the end of an allocated buffer, overwriting adjacent memory. It is a common source of crashes and security vulnerabilities.</dd></div>
+      <div class="term" data-term="dangling pointer"><dt id="dangling-pointer">Dangling pointer</dt>
+        <dd>A pointer that still holds the address of memory that has already been freed or gone out of scope. Reading or writing through it is undefined behavior.</dd></div>
+      <div class="term" data-term="memory leak"><dt id="memory-leak">Memory leak</dt>
+        <dd>Memory that was allocated but can no longer be reached or freed. In a long-running process, leaks slowly increase memory use until the process is killed.</dd></div>
+      <div class="term" data-term="heap fragmentation"><dt id="heap-fragmentation">Heap fragmentation</dt>
+        <dd>Free memory exists but is split into small, non-contiguous chunks, so a large allocation fails even though the total free space is sufficient.</dd></div>
+      <div class="term" data-term="stack frame"><dt id="stack-frame">Stack frame</dt>
+        <dd>The block of stack memory created for one function call: arguments, return address, saved registers and local variables. It is released when the function returns.</dd></div>
+      <div class="term" data-term="virtual memory"><dt id="virtual-memory">Virtual memory</dt>
+        <dd>An abstraction that gives each process its own contiguous address space, mapped to physical memory by the operating system and the MMU. It isolates processes and enables paging.</dd></div>
+      <div class="term" data-term="page fault"><dt id="page-fault">Page fault</dt>
+        <dd>An event where the CPU accesses a virtual page that is not currently mapped in physical memory. The OS handles it by loading the page from disk or allocating a new one.</dd></div>
+      <div class="term" data-term="thrashing"><dt id="thrashing">Thrashing</dt>
+        <dd>A state where the system spends most of its time moving pages between disk and RAM instead of doing useful work, usually because the working set does not fit in memory.</dd></div>
+      <div class="term" data-term="cache locality"><dt id="cache-locality">Cache locality</dt>
+        <dd>The tendency of a program to access memory that is close together in time (temporal locality) or address space (spatial locality). Good locality keeps data in CPU caches and is often faster than a better algorithm with poor locality.</dd></div>
+      <div class="term" data-term="branch prediction"><dt id="branch-prediction">Branch prediction</dt>
+        <dd>A CPU technique that guesses which way a conditional branch will go and speculatively executes ahead. A misprediction flushes the pipeline and costs cycles.</dd></div>
+      <div class="term" data-term="simd"><dt id="simd">SIMD</dt>
+        <dd>Single Instruction, Multiple Data: CPU instructions that apply one operation to several values at once. Vectorized loops and image processing rely on it.</dd></div>
+      <div class="term" data-term="syscall"><dt id="syscall">System call</dt>
+        <dd>A controlled transition from user code into the operating system kernel to perform privileged work such as reading a file, allocating memory or sending a packet.</dd></div>
+      <div class="term" data-term="context switch"><dt id="context-switch">Context switch</dt>
+        <dd>Saving the state of one thread or process and restoring another so the CPU can switch between them. It is fast but not free, and excessive switching hurts throughput.</dd></div>
+      <div class="term" data-term="zero-copy"><dt id="zero-copy">Zero-copy</dt>
+        <dd>Moving data without repeatedly copying it between kernel and user buffers, for example by passing file descriptors or using memory-mapped I/O. It reduces CPU work and memory bandwidth.</dd></div>
+      <div class="term" data-term="memory-mapped io"><dt id="memory-mapped-io">Memory-mapped I/O</dt>
+        <dd>A technique where device registers or files appear as memory addresses. Reading or writing those addresses talks directly to the device or maps file contents into the process.</dd></div>
+      <div class="term" data-term="abi"><dt id="abi">ABI</dt>
+        <dd>Application Binary Interface: the low-level contract between compiled code and the platform — calling conventions, data layout, register usage and symbol naming. An ABI break requires recompilation.</dd></div>
+      <div class="term" data-term="relocation"><dt id="relocation">Relocation</dt>
+        <dd>The linker's job of adjusting addresses in compiled code and data when the final load address is known, so absolute references point to the right place.</dd></div>
+      <div class="term" data-term="position-independent code"><dt id="position-independent-code">Position-independent code</dt>
+        <dd>Machine code that works regardless of where it is loaded in memory. It enables shared libraries and address-space randomization.</dd></div>
+      <div class="term" data-term="tail call"><dt id="tail-call">Tail call</dt>
+        <dd>A function call that is the last action of another function. Some compilers optimize it into a jump, reusing the current stack frame and avoiding stack growth.</dd></div>
+      <div class="term" data-term="garbage collection"><dt id="garbage-collection">Garbage collection</dt>
+        <dd>Automatic memory management that periodically finds unreachable objects and reclaims them. It removes manual free calls but introduces pauses and memory overhead.</dd></div>
+      <div class="term" data-term="reference counting"><dt id="reference-counting">Reference counting</dt>
+        <dd>Tracking how many references point to an object and freeing it when the count reaches zero. Simple and predictable, but cycles need special handling.</dd></div>
+      <div class="term" data-term="raii"><dt id="raii">RAII</dt>
+        <dd>Resource Acquisition Is Initialization: tie a resource's lifetime to an object's lifetime, so constructors acquire and destructors release. Common in C++ and Rust.</dd></div>
+      <div class="term" data-term="smart pointer"><dt id="smart-pointer">Smart pointer</dt>
+        <dd>An object that behaves like a pointer but manages ownership, for example <code>std::unique_ptr</code> or <code>std::shared_ptr</code>, preventing leaks and double frees.</dd></div>
+      <div class="term" data-term="move semantics"><dt id="move-semantics">Move semantics</dt>
+        <dd>Transferring ownership of resources instead of copying them, leaving the source in a valid but empty state. It makes returning large objects cheap in C++ and Rust.</dd></div>
+    </dl>
+
+    <h2>Concurrency &amp; distributed systems</h2>
+    <dl>
+      <div class="term" data-term="race condition"><dt id="race-condition">Race condition</dt>
+        <dd>A bug where the result depends on the unpredictable timing of concurrent operations. The code may work most of the time and fail under load.</dd></div>
+      <div class="term" data-term="data race"><dt id="data-race">Data race</dt>
+        <dd>Two threads access the same memory location concurrently, at least one writes, and there is no synchronization. In C and C++ a data race is undefined behavior.</dd></div>
+      <div class="term" data-term="deadlock"><dt id="deadlock">Deadlock</dt>
+        <dd>Two or more threads wait forever for locks or resources held by each other. The classic fix is a global lock ordering.</dd></div>
+      <div class="term" data-term="livelock"><dt id="livelock">Livelock</dt>
+        <dd>Threads are not blocked, but they keep reacting to each other and make no progress — like two people stepping aside in the same direction repeatedly.</dd></div>
+      <div class="term" data-term="starvation"><dt id="starvation">Starvation</dt>
+        <dd>A thread never gets the resource or CPU time it needs because other threads keep winning. Fair locks and scheduling policies reduce it.</dd></div>
+      <div class="term" data-term="mutex"><dt id="mutex">Mutex</dt>
+        <dd>A mutual-exclusion lock: only one thread can hold it at a time. It protects a critical section but can become a bottleneck or a source of deadlocks.</dd></div>
+      <div class="term" data-term="semaphore"><dt id="semaphore">Semaphore</dt>
+        <dd>A counter that limits how many threads can access a resource. Unlike a mutex, it does not have an owner and can allow more than one holder.</dd></div>
+      <div class="term" data-term="atomic operation"><dt id="atomic-operation">Atomic operation</dt>
+        <dd>An operation that appears indivisible to other threads: it either happens completely or not at all. Atomics are the building blocks of lock-free code.</dd></div>
+      <div class="term" data-term="compare and swap"><dt id="compare-and-swap">Compare-and-swap</dt>
+        <dd>An atomic instruction that writes a new value only if the current value equals an expected one. It underpins many lock-free algorithms.</dd></div>
+      <div class="term" data-term="memory barrier"><dt id="memory-barrier">Memory barrier</dt>
+        <dd>A compiler or CPU instruction that prevents reordering of memory operations. Without it, other threads may observe writes in an unexpected order.</dd></div>
+      <div class="term" data-term="backpressure"><dt id="backpressure">Backpressure</dt>
+        <dd>A mechanism that slows producers when consumers cannot keep up, instead of letting queues grow without bound. Essential for stable streaming and network systems.</dd></div>
+      <div class="term" data-term="idempotency"><dt id="idempotency">Idempotency</dt>
+        <dd>The property that repeating an operation has the same effect as doing it once. Idempotent requests are safe to retry after timeouts or crashes.</dd></div>
+      <div class="term" data-term="idempotency key"><dt id="idempotency-key">Idempotency key</dt>
+        <dd>A unique value attached to a request so the server can recognize a retry and return the original result instead of performing the action twice.</dd></div>
+      <div class="term" data-term="cap theorem"><dt id="cap-theorem">CAP theorem</dt>
+        <dd>In a distributed system that can suffer a network partition, you cannot guarantee both consistency and availability. Real systems choose trade-offs, not all three.</dd></div>
+      <div class="term" data-term="eventual consistency"><dt id="eventual-consistency">Eventual consistency</dt>
+        <dd>A consistency model where replicas may diverge temporarily but converge if updates stop. It favors availability and partition tolerance over immediate freshness.</dd></div>
+      <div class="term" data-term="consensus"><dt id="consensus">Consensus</dt>
+        <dd>Getting distributed nodes to agree on a single value despite crashes and message loss. Raft and Paxos are the standard algorithms.</dd></div>
+      <div class="term" data-term="vector clock"><dt id="vector-clock">Vector clock</dt>
+        <dd>A logical clock that tracks causality between events on different nodes. It can detect whether one event happened before another or they are concurrent.</dd></div>
+      <div class="term" data-term="crdt"><dt id="crdt">CRDT</dt>
+        <dd>Conflict-free Replicated Data Type: a data structure designed so concurrent updates can be merged deterministically without coordination. Used in collaborative editors and offline-first apps.</dd></div>
+      <div class="term" data-term="two-phase commit"><dt id="two-phase-commit">Two-phase commit</dt>
+        <dd>A protocol where a coordinator first asks all participants to prepare, then tells them to commit. It provides atomicity but can block if the coordinator fails.</dd></div>
+      <div class="term" data-term="saga"><dt id="saga">Saga</dt>
+        <dd>A distributed transaction pattern that splits work into local transactions with compensating actions. If a later step fails, earlier steps are undone semantically.</dd></div>
+      <div class="term" data-term="circuit breaker"><dt id="circuit-breaker">Circuit breaker</dt>
+        <dd>A resilience pattern that stops sending requests to a failing dependency for a while, letting it recover and preventing cascading failures.</dd></div>
+      <div class="term" data-term="rate limiting"><dt id="rate-limiting">Rate limiting</dt>
+        <dd>Restricting how many requests a client may make in a time window. It protects services from overload and abuse.</dd></div>
+      <div class="term" data-term="exponential backoff"><dt id="exponential-backoff">Exponential backoff with jitter</dt>
+        <dd>Retrying after delays that grow exponentially, with randomness added so many clients do not retry at the same instant. It avoids retry storms.</dd></div>
+      <div class="term" data-term="dead-letter queue"><dt id="dead-letter-queue">Dead-letter queue</dt>
+        <dd>A queue that holds messages that could not be processed after repeated attempts, so they can be inspected instead of lost or retried forever.</dd></div>
+      <div class="term" data-term="sharding"><dt id="sharding">Sharding</dt>
+        <dd>Partitioning data across multiple machines by a key. It increases capacity but makes cross-shard queries and transactions harder.</dd></div>
+      <div class="term" data-term="consistent hashing"><dt id="consistent-hashing">Consistent hashing</dt>
+        <dd>A hashing scheme where adding or removing a node moves only a small fraction of keys. It is common in caches and distributed storage.</dd></div>
+      <div class="term" data-term="replication lag"><dt id="replication-lag">Replication lag</dt>
+        <dd>The delay between a write on the primary and its appearance on a replica. Reading from a lagging replica can return stale data.</dd></div>
+      <div class="term" data-term="split brain"><dt id="split-brain">Split brain</dt>
+        <dd>Two parts of a cluster both believe they are the leader after a network partition. Without quorum checks, they can accept conflicting writes.</dd></div>
+      <div class="term" data-term="quorum"><dt id="quorum">Quorum</dt>
+        <dd>The minimum number of nodes that must agree for a decision to be valid, usually a majority. Quorums prevent split brain and make consensus possible.</dd></div>
+    </dl>
+
+    <h2>Data &amp; databases</h2>
+    <dl>
+      <div class="term" data-term="acid"><dt id="acid">ACID</dt>
+        <dd>Atomicity, Consistency, Isolation, Durability: the guarantees of a classic transactional database. A transaction either completes fully or not at all, and survives crashes.</dd></div>
+      <div class="term" data-term="base"><dt id="base">BASE</dt>
+        <dd>Basically Available, Soft state, Eventually consistent: the trade-off often chosen by distributed systems that prefer availability over strict consistency.</dd></div>
+      <div class="term" data-term="transaction isolation"><dt id="transaction-isolation">Transaction isolation</dt>
+        <dd>How much concurrent transactions can see each other's uncommitted work. Levels range from read uncommitted to serializable, trading consistency against concurrency.</dd></div>
+      <div class="term" data-term="write-ahead log"><dt id="write-ahead-log">Write-ahead log (WAL)</dt>
+        <dd>A log where changes are written and flushed before the actual data pages. After a crash, the database replays the log to recover committed transactions.</dd></div>
+      <div class="term" data-term="b-tree"><dt id="b-tree">B-tree</dt>
+        <dd>A balanced tree optimized for block storage. It keeps data sorted and supports logarithmic searches, range scans and inserts; most relational indexes use a B+tree variant.</dd></div>
+      <div class="term" data-term="lsm tree"><dt id="lsm-tree">LSM tree</dt>
+        <dd>Log-structured merge tree: writes go to an in-memory table and are periodically merged into sorted files on disk. Great for write-heavy workloads; reads may consult several levels.</dd></div>
+      <div class="term" data-term="database index"><dt id="database-index">Database index</dt>
+        <dd>A data structure that speeds up lookups at the cost of extra storage and slower writes. An index on the wrong column is just overhead.</dd></div>
+      <div class="term" data-term="query planner"><dt id="query-planner">Query planner</dt>
+        <dd>The part of a database that chooses how to execute a query: which indexes to use, join order and access paths. Bad statistics lead to bad plans.</dd></div>
+      <div class="term" data-term="materialized view"><dt id="materialized-view">Materialized view</dt>
+        <dd>A stored query result that is refreshed periodically. It makes expensive reads fast but can serve stale data.</dd></div>
+      <div class="term" data-term="normalization"><dt id="normalization">Normalization</dt>
+        <dd>Organizing tables to reduce duplication and update anomalies, usually by separating entities and referencing them by keys.</dd></div>
+      <div class="term" data-term="denormalization"><dt id="denormalization">Denormalization</dt>
+        <dd>Intentionally duplicating data to make reads faster, accepting the cost of keeping copies consistent.</dd></div>
+      <div class="term" data-term="oltp olap"><dt id="oltp-olap">OLTP vs OLAP</dt>
+        <dd>OLTP handles many small transactions; OLAP handles large analytical queries over history. They favor different schemas and storage engines.</dd></div>
+      <div class="term" data-term="bloom filter"><dt id="bloom-filter">Bloom filter</dt>
+        <dd>A compact probabilistic set that can say “definitely not present” or “maybe present”. It avoids expensive lookups at the cost of false positives, never false negatives.</dd></div>
+      <div class="term" data-term="serialization"><dt id="serialization">Serialization</dt>
+        <dd>Converting objects into a byte format for storage or transmission, and back again. Formats include JSON, Protobuf, Avro and MessagePack.</dd></div>
+      <div class="term" data-term="schema migration"><dt id="schema-migration">Schema migration</dt>
+        <dd>A versioned change to a database schema, applied in a controlled way. Good migrations are backward-compatible and reversible.</dd></div>
+      <div class="term" data-term="mvcc"><dt id="mvcc">MVCC</dt>
+        <dd>Multi-Version Concurrency Control: readers see a consistent snapshot while writers create new versions. It reduces blocking but requires cleanup of old versions.</dd></div>
+      <div class="term" data-term="optimistic locking"><dt id="optimistic-locking">Optimistic locking</dt>
+        <dd>Assuming conflicts are rare: read a version number, then update only if it has not changed. If it changed, retry. It avoids holding locks.</dd></div>
+      <div class="term" data-term="n plus one query"><dt id="n-plus-one">N+1 query problem</dt>
+        <dd>Loading a list with one query and then issuing one more query per item. It turns a single round trip into hundreds; eager loading or joins fix it.</dd></div>
+    </dl>
+
+    <h2>Engineering practice &amp; architecture</h2>
+    <dl>
+      <div class="term" data-term="dependency injection"><dt id="dependency-injection">Dependency injection</dt>
+        <dd>Passing dependencies into a component instead of letting it construct them. It makes testing and replacement easier.</dd></div>
+      <div class="term" data-term="inversion of control"><dt id="inversion-of-control">Inversion of control</dt>
+        <dd>A design where a framework or container calls your code, rather than your code calling everything directly. Dependency injection is one form of it.</dd></div>
+      <div class="term" data-term="coupling cohesion"><dt id="coupling-cohesion">Coupling and cohesion</dt>
+        <dd>Coupling measures how much modules depend on each other; cohesion measures how focused a module is. Good design aims for low coupling and high cohesion.</dd></div>
+      <div class="term" data-term="pure function"><dt id="pure-function">Pure function</dt>
+        <dd>A function whose output depends only on its inputs and which has no side effects. Pure functions are easy to test, cache and reason about.</dd></div>
+      <div class="term" data-term="side effect"><dt id="side-effect">Side effect</dt>
+        <dd>Any observable change beyond returning a value: writing a file, mutating state, sending a request. Side effects are necessary but should be isolated.</dd></div>
+      <div class="term" data-term="immutability"><dt id="immutability">Immutability</dt>
+        <dd>Data that cannot be changed after creation. Updates create new values, which simplifies concurrency and debugging but can cost memory.</dd></div>
+      <div class="term" data-term="higher-order function"><dt id="higher-order-function">Higher-order function</dt>
+        <dd>A function that takes another function as an argument or returns one. <code>map</code>, <code>filter</code> and <code>reduce</code> are common examples.</dd></div>
+      <div class="term" data-term="closure"><dt id="closure">Closure</dt>
+        <dd>A function bundled with the variables from the scope where it was created. It can read and often mutate those captured variables.</dd></div>
+      <div class="term" data-term="memoization"><dt id="memoization">Memoization</dt>
+        <dd>Caching a function's result by its arguments so repeated calls are cheap. It only works for pure functions or when staleness is acceptable.</dd></div>
+      <div class="term" data-term="technical debt"><dt id="technical-debt">Technical debt</dt>
+        <dd>Shortcuts that make future changes slower or riskier. Like financial debt, it can be useful if repaid deliberately, and dangerous if ignored.</dd></div>
+      <div class="term" data-term="feature flag"><dt id="feature-flag">Feature flag</dt>
+        <dd>A runtime switch that enables or disables behavior without redeploying. It supports gradual rollouts, experiments and quick rollback.</dd></div>
+      <div class="term" data-term="canary release"><dt id="canary-release">Canary release</dt>
+        <dd>Rolling a change out to a small subset of users first, watching metrics, then expanding if it is healthy.</dd></div>
+      <div class="term" data-term="blue green deployment"><dt id="blue-green-deployment">Blue-green deployment</dt>
+        <dd>Running two identical environments and switching traffic from the old one to the new one. Rollback is a switch back.</dd></div>
+      <div class="term" data-term="observability"><dt id="observability">Observability</dt>
+        <dd>The ability to understand a system's internal state from its outputs: logs, metrics and traces. Good observability answers “why is this slow?” without guessing.</dd></div>
+      <div class="term" data-term="distributed tracing"><dt id="distributed-tracing">Distributed tracing</dt>
+        <dd>Following one request across services by propagating a trace ID and recording spans. It reveals where latency and failures come from.</dd></div>
+      <div class="term" data-term="slo"><dt id="slo">SLO, SLI, SLA</dt>
+        <dd>An SLI is a measured indicator (latency, error rate); an SLO is the target for it; an SLA is a contract with consequences if the target is missed.</dd></div>
+      <div class="term" data-term="postmortem"><dt id="postmortem">Postmortem</dt>
+        <dd>A blameless review after an incident: timeline, contributing causes, impact and concrete follow-ups. The goal is learning, not finding someone to blame.</dd></div>
+      <div class="term" data-term="semantic versioning"><dt id="semantic-versioning">Semantic versioning</dt>
+        <dd>A versioning convention of MAJOR.MINOR.PATCH: breaking changes, backward-compatible features, bug fixes. It only works if the contract is clear.</dd></div>
+      <div class="term" data-term="lockfile"><dt id="lockfile">Lockfile</dt>
+        <dd>A file that pins exact dependency versions and hashes so installs are reproducible across machines and time.</dd></div>
+      <div class="term" data-term="supply chain attack"><dt id="supply-chain">Supply chain attack</dt>
+        <dd>An attack that compromises a dependency, build tool or distribution channel rather than the target's own code. Pinned versions, signatures and dependency review reduce the risk.</dd></div>
+      <div class="term" data-term="reproducible build"><dt id="reproducible-build">Reproducible build</dt>
+        <dd>A build that produces byte-identical output from the same source, toolchain and inputs. It makes verification and supply-chain security possible.</dd></div>
+      <div class="term" data-term="static analysis"><dt id="static-analysis">Static analysis</dt>
+        <dd>Analyzing code without running it to find bugs, style issues and security problems. It catches some classes of errors earlier than tests.</dd></div>
+      <div class="term" data-term="fuzzing"><dt id="fuzzing">Fuzzing</dt>
+        <dd>Feeding generated or mutated inputs to a program to find crashes and hangs. Coverage-guided fuzzers are especially effective at finding memory bugs.</dd></div>
+      <div class="term" data-term="property based testing"><dt id="property-based-testing">Property-based testing</dt>
+        <dd>Stating invariants that must always hold and letting the framework generate many inputs to try to break them. Failures shrink to a minimal example.</dd></div>
+      <div class="term" data-term="test double"><dt id="test-double">Test double</dt>
+        <dd>A stand-in for a real dependency: stub, mock, fake or spy. Use it to isolate the unit under test, not to test the double itself.</dd></div>
+      <div class="term" data-term="flaky test"><dt id="flaky-test">Flaky test</dt>
+        <dd>A test that passes and fails without code changes, usually because of timing, shared state or external dependencies. Flakiness erodes trust in the whole suite.</dd></div>
+      <div class="term" data-term="mutation testing"><dt id="mutation-testing">Mutation testing</dt>
+        <dd>Deliberately introducing small bugs and checking whether tests catch them. It measures test strength better than line coverage alone.</dd></div>
+      <div class="term" data-term="profiler"><dt id="profiler">Profiler</dt>
+        <dd>A tool that samples or instruments a running program to show where time and memory go. Profile before optimizing; intuition is often wrong.</dd></div>
+      <div class="term" data-term="flame graph"><dt id="flame-graph">Flame graph</dt>
+        <dd>A visualization of profiler stacks where width represents time. Wide blocks are where the program spends its time.</dd></div>
+      <div class="term" data-term="git rebase"><dt id="git-rebase">Git rebase</dt>
+        <dd>Replaying commits on top of another base to create a linear history. It rewrites commit hashes, so never rebase shared branches carelessly.</dd></div>
+      <div class="term" data-term="detached head"><dt id="detached-head">Detached HEAD</dt>
+        <dd>A Git state where HEAD points directly to a commit instead of a branch. New commits are easy to lose unless you create a branch.</dd></div>
+      <div class="term" data-term="three-way merge"><dt id="three-way-merge">Three-way merge</dt>
+        <dd>A merge that compares two branch tips against their common ancestor to combine changes. Conflicts occur when both sides edit the same region.</dd></div>
+      <div class="term" data-term="reflog"><dt id="reflog">Reflog</dt>
+        <dd>A local history of where branches and HEAD pointed. It is the safety net for recovering commits after a bad rebase or reset.</dd></div>
+    </dl>
+
+    <h2>AI &amp; machine learning</h2>
+    <dl>
+      <div class="term" data-term="embedding"><dt id="embedding">Embedding</dt>
+        <dd>A dense vector that represents an item (word, sentence, image) so that similar items are close in vector space. Embeddings turn discrete objects into numbers models can compare.</dd></div>
+      <div class="term" data-term="token"><dt id="token">Token</dt>
+        <dd>A chunk of text produced by a tokenizer: a word, part of a word or punctuation. Models count context, cost and speed in tokens.</dd></div>
+      <div class="term" data-term="logits"><dt id="logits">Logits</dt>
+        <dd>The raw, unnormalized scores a model produces before softmax. They can be any real number; softmax turns them into probabilities.</dd></div>
+      <div class="term" data-term="softmax"><dt id="softmax">Softmax</dt>
+        <dd>A function that turns a vector of scores into a probability distribution that sums to one. It amplifies differences between logits.</dd></div>
+      <div class="term" data-term="cross-entropy"><dt id="cross-entropy">Cross-entropy</dt>
+        <dd>A loss that measures how well predicted probabilities match the true class. It punishes confident wrong answers very heavily.</dd></div>
+      <div class="term" data-term="gradient"><dt id="gradient">Gradient</dt>
+        <dd>The vector of partial derivatives of a loss with respect to parameters. Training moves parameters in the opposite direction.</dd></div>
+      <div class="term" data-term="backpropagation"><dt id="backpropagation">Backpropagation</dt>
+        <dd>The reverse-mode chain rule applied to a computation graph. It computes gradients efficiently by reusing intermediate results.</dd></div>
+      <div class="term" data-term="overfitting"><dt id="overfitting">Overfitting</dt>
+        <dd>Learning the training data too well, including its noise, so performance on new data suffers. It shows up as low training loss and high validation loss.</dd></div>
+      <div class="term" data-term="regularization"><dt id="regularization">Regularization</dt>
+        <dd>Techniques that discourage overly complex models: weight decay, dropout, early stopping, data augmentation. They trade training fit for generalization.</dd></div>
+      <div class="term" data-term="attention"><dt id="attention">Attention</dt>
+        <dd>A mechanism that mixes information from different positions using learned weights. In self-attention, queries and keys decide how much each token contributes to each output.</dd></div>
+      <div class="term" data-term="transformer"><dt id="transformer">Transformer</dt>
+        <dd>A neural architecture built from self-attention, feed-forward layers, residual connections and normalization. It processes all tokens in parallel and dominates modern language and multimodal models.</dd></div>
+      <div class="term" data-term="kv cache"><dt id="kv-cache">KV cache</dt>
+        <dd>Stored keys and values from previous tokens so generation does not recompute the whole context for every new token. It saves compute but consumes memory proportional to context length.</dd></div>
+      <div class="term" data-term="quantization"><dt id="quantization">Quantization</dt>
+        <dd>Storing weights and sometimes activations in fewer bits (8-bit, 4-bit) to reduce memory and speed up inference. It can cost some accuracy.</dd></div>
+      <div class="term" data-term="lora"><dt id="lora">LoRA</dt>
+        <dd>Low-Rank Adaptation: freeze the base model and train small low-rank matrices added to selected weights. It makes fine-tuning much cheaper.</dd></div>
+      <div class="term" data-term="rag"><dt id="rag">RAG</dt>
+        <dd>Retrieval-Augmented Generation: retrieve relevant documents and put them in the model's context before asking it to answer. It grounds answers in external knowledge.</dd></div>
+      <div class="term" data-term="hallucination"><dt id="hallucination">Hallucination</dt>
+        <dd>Fluent, confident output that is factually wrong or unsupported. It is a natural consequence of predicting plausible text, not a separate “lying” mode.</dd></div>
+      <div class="term" data-term="context window"><dt id="context-window">Context window</dt>
+        <dd>The maximum number of tokens a model can attend to in one call. Everything outside it is invisible unless retrieved or summarized.</dd></div>
+      <div class="term" data-term="fine-tuning"><dt id="fine-tuning">Fine-tuning</dt>
+        <dd>Continuing training of a pretrained model on a narrower dataset so it adapts to a task, style or domain.</dd></div>
+      <div class="term" data-term="rlhf"><dt id="rlhf">RLHF</dt>
+        <dd>Reinforcement Learning from Human Feedback: train a reward model on human preferences, then optimize the language model against it. It shaped modern instruction-following models.</dd></div>
+      <div class="term" data-term="dpo"><dt id="dpo">DPO</dt>
+        <dd>Direct Preference Optimization: a simpler alternative to RLHF that optimizes the model directly on preferred versus rejected answers.</dd></div>
+      <div class="term" data-term="diffusion model"><dt id="diffusion-model">Diffusion model</dt>
+        <dd>A generative model that learns to reverse a gradual noising process. Starting from noise, it denoises step by step into an image, audio clip or other sample.</dd></div>
+      <div class="term" data-term="multimodal model"><dt id="multimodal-model">Multimodal model</dt>
+        <dd>A model that handles more than one input type, such as text and images. It projects different modalities into a shared representation space.</dd></div>
+      <div class="term" data-term="ai agent"><dt id="ai-agent">AI agent</dt>
+        <dd>A model with tools and a loop: it observes, chooses an action, runs it and uses the result to decide the next step. Limits and verification matter more than autonomy claims.</dd></div>
+      <div class="term" data-term="tool calling"><dt id="tool-calling">Tool calling</dt>
+        <dd>A model emits a structured request to run a function or API; the application executes it and returns the result. The model does not execute the tool itself.</dd></div>
+      <div class="term" data-term="eval"><dt id="eval">Eval</dt>
+        <dd>A repeatable test set and scoring procedure for model behavior. Good evals use held-out data, multiple runs and task-specific criteria, not vibes.</dd></div>
+      <div class="term" data-term="data leakage"><dt id="data-leakage">Data leakage</dt>
+        <dd>Information from the test set or the future leaking into training. It inflates metrics and hides real failure.</dd></div>
+      <div class="term" data-term="temperature"><dt id="temperature">Temperature</dt>
+        <dd>A sampling parameter that scales logits before softmax. Higher values produce more variety; lower values make output more deterministic.</dd></div>
+      <div class="term" data-term="distillation"><dt id="distillation">Distillation</dt>
+        <dd>Training a smaller student model to imitate a larger teacher's outputs or probabilities, preserving much of the quality at lower cost.</dd></div>
+      <div class="term" data-term="mixture of experts"><dt id="mixture-of-experts">Mixture of experts</dt>
+        <dd>An architecture where a router sends each token to a few expert sub-networks instead of all parameters. It increases capacity without proportionally increasing compute.</dd></div>
+    </dl>
+  </section>
+
+  <footer>qwazisigm · glossary · <a href="index.html">home</a></footer>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>

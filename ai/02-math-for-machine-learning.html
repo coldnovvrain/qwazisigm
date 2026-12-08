@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lecture 02 · The Math You Actually Need — qwazisigm</title>
+<link rel="icon" href="../assets/cat.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-course="ai" data-n="2">
+<div class="wrap">
+  <div id="site-header"></div>
+  <div id="site-crumbs"></div>
+
+  <article class="lecture">
+    <p class="kicker">AI · Lecture 02</p>
+    <h1>The Math You Actually Need</h1>
+    <p class="lead">You do not need a degree in mathematics to work with neural networks. You need
+    four things: matrix shapes, the dot product, the idea of a derivative, and enough probability to
+    read a loss function without guessing.</p>
+
+    <h2>Why it matters</h2>
+    <p>Nearly every bug in a first neural network is a shape bug. Nearly every confusing loss value
+    comes from a probability mistake. And nearly every “why does it not learn?” question is answered
+    by looking at a gradient. The math is not decoration; it is the debugging toolkit.</p>
+
+    <h2>Vectors, matrices and shapes</h2>
+    <p>A vector is an ordered list of numbers. A matrix is a rectangular table. A neural network
+    multiplies matrices to transform batches of examples at once.</p>
+    <p>If <code>X</code> has shape <code>(B, D)</code> — B examples, D features — and a layer has
+    weights <code>W</code> of shape <code>(D, H)</code>, then <code>XW</code> has shape
+    <code>(B, H)</code>. The inner dimensions must match: <code>(B, D) × (D, H) → (B, H)</code>.</p>
+    <table>
+      <tr><th>Object</th><th>Typical shape</th><th>Meaning</th></tr>
+      <tr><td>Batch input</td><td><code>(B, D)</code></td><td>B examples with D features</td></tr>
+      <tr><td>Linear weights</td><td><code>(D, H)</code></td><td>D inputs, H outputs</td></tr>
+      <tr><td>Bias</td><td><code>(H,)</code></td><td>one offset per output</td></tr>
+      <tr><td>Logits</td><td><code>(B, C)</code></td><td>B examples, C classes</td></tr>
+    </table>
+    <p>The dot product of two vectors measures alignment: <code>a·b = Σ aᵢbᵢ</code>. It is large
+    and positive when the vectors point in a similar direction. A linear layer is just a collection
+    of dot products plus a bias.</p>
+
+    <h2>Probability, logits and softmax</h2>
+    <p>A classifier produces raw scores called <b>logits</b>. Logits are not probabilities: they can
+    be negative, larger than one, or sum to anything. Softmax converts them into a distribution:</p>
+    <p><code>pᵢ = exp(zᵢ) / Σⱼ exp(zⱼ)</code>.</p>
+    <p>Softmax preserves the ranking and makes the outputs positive and sum to one. Subtracting the
+    maximum logit before exponentiating avoids overflow; the result is mathematically the same.</p>
+    <p>Cross-entropy measures the surprise of the true answer:
+    <code>L = −log(p_true)</code>. If the model gives the correct class probability 0.9, the loss is
+    about 0.11. If it gives 0.01, the loss is 4.6. Confident wrong answers are expensive, which is
+    exactly what we want.</p>
+
+    <h2>Derivatives and gradients</h2>
+    <p>A derivative tells you how a function changes when its input changes. A gradient is the vector
+    of partial derivatives with respect to all parameters. It points in the direction of steepest
+    increase, so training steps in the opposite direction:</p>
+    <p><code>θ ← θ − lr · ∇L(θ)</code>.</p>
+    <p>For a scalar example <code>L = (wx − y)²</code>, the derivative with respect to
+    <code>w</code> is <code>2(wx − y)x</code>. The chain rule lets us compose these local derivatives
+    through many layers — that is all backpropagation is.</p>
+
+    <h3>Worked example: linear regression</h3>
+    <p>Prediction: <code>ŷ = wx + b</code>. Loss: <code>L = (ŷ − y)²</code>. Gradients:
+    <code>∂L/∂w = 2(ŷ − y)x</code> and <code>∂L/∂b = 2(ŷ − y)</code>. On a batch, average the
+    gradients over examples before updating. If you forget the average, the effective learning rate
+    grows with batch size.</p>
+
+    <div class="note"><b>Numerical stability:</b> never compute <code>log(0)</code>. Add a tiny
+    epsilon inside the logarithm, or use a library loss that works with logits directly. Likewise,
+    do not exponentiate huge logits without subtracting the maximum.</div>
+
+    <h2>Common mistakes</h2>
+    <ul>
+      <li><b>Wrong axis.</b> Transposing the wrong matrix, or summing over the batch instead of the class dimension.</li>
+      <li><b>Forgetting the batch dimension.</b> A single example is <code>(1, D)</code>, not <code>(D,)</code>, unless the library says otherwise.</li>
+      <li><b>Mixing logits and probabilities.</b> Cross-entropy expects logits in PyTorch; applying softmax first and then using cross-entropy double-normalizes.</li>
+      <li><b>Confusing average and sum.</b> Loss reduction changes the scale of gradients and therefore the learning rate.</li>
+    </ul>
+
+    <div class="takeaways">
+      <h2>Key takeaways</h2>
+      <ul>
+        <li>Matrix shapes are the first thing to check when a model fails to run.</li>
+        <li>The dot product is the core of a linear layer; softmax turns scores into probabilities.</li>
+        <li>Cross-entropy punishes confident wrong answers, which is why it trains classifiers well.</li>
+        <li>A gradient points uphill; training steps downhill with a learning rate.</li>
+      </ul>
+    </div>
+
+    <p class="terms">Terms: <a href="../glossary.html#softmax">softmax</a>,
+    <a href="../glossary.html#cross-entropy">cross-entropy</a>,
+    <a href="../glossary.html#gradient">gradient</a></p>
+
+    <div id="lecture-footer"></div>
+  </article>
+
+  <footer>qwazisigm · AI lecture 02 · <a href="../index.html">home</a></footer>
+</div>
+<script src="../assets/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lecture 13 · Databases and Transactions — qwazisigm</title>
+<link rel="icon" href="../assets/cat.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-course="programming" data-n="13">
+<div class="wrap">
+  <div id="site-header"></div>
+  <div id="site-crumbs"></div>
+
+  <article class="lecture">
+    <p class="kicker">Programming · Lecture 13</p>
+    <h1>Databases and Transactions</h1>
+    <p class="lead">A database is a set of promises about concurrent change: what is atomic, what is
+    visible, what survives a crash. Applications that ignore those promises eventually corrupt data.</p>
+
+    <h2>Why it matters</h2>
+    <p>Almost every service stores state. Understanding indexes, transactions and isolation explains
+    why a query is slow, why a write blocks, why two requests see different values and why a crash
+    does not lose committed data.</p>
+
+    <h2>The relational model</h2>
+    <p>Data lives in tables with rows and columns. A primary key uniquely identifies a row; a foreign
+    key references a row in another table. Normalization removes duplication; denormalization
+    intentionally adds it for read speed.</p>
+<pre><code>CREATE TABLE orders (
+    id          BIGSERIAL PRIMARY KEY,
+    customer_id BIGINT NOT NULL REFERENCES customers(id),
+    total_cents BIGINT NOT NULL,
+    created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX idx_orders_customer ON orders(customer_id);</code></pre>
+
+    <h2>Indexes and query plans</h2>
+    <p>An index is a sorted structure (usually a B-tree) that lets the database find rows without
+    scanning the whole table. Indexes speed up reads but add write cost and storage.</p>
+    <p>Use <code>EXPLAIN</code> to see the plan: sequential scan, index scan, join order, estimated
+    rows. Bad statistics or a missing index can turn a millisecond query into a full-table scan.</p>
+    <p>Composite indexes follow the leftmost-prefix rule: an index on <code>(a, b)</code> helps
+    queries on <code>a</code> and <code>(a, b)</code>, but not on <code>b</code> alone.</p>
+
+    <h2>Transactions and ACID</h2>
+    <table>
+      <tr><th>Property</th><th>Meaning</th></tr>
+      <tr><td>Atomicity</td><td>all statements commit or none do</td></tr>
+      <tr><td>Consistency</td><td>constraints hold before and after</td></tr>
+      <tr><td>Isolation</td><td>concurrent transactions do not see invalid intermediate states</td></tr>
+      <tr><td>Durability</td><td>committed data survives a crash</td></tr>
+    </table>
+    <p>Isolation levels trade consistency for concurrency. Read committed can see different values
+    within one transaction; repeatable read fixes that; serializable prevents anomalies but may abort
+    transactions on conflict.</p>
+    <p>Classic anomalies: dirty read, non-repeatable read, phantom read, lost update. MVCC lets
+    readers see a snapshot while writers create new versions, reducing blocking at the cost of
+    cleanup.</p>
+
+    <h3>Write-ahead logging</h3>
+    <p>Before changing data pages, the database writes the change to a log and flushes it. After a
+    crash, it replays committed transactions and rolls back incomplete ones. This is how durability
+    and atomicity coexist with fast in-memory updates.</p>
+
+    <h2>Application-level concerns</h2>
+    <ul>
+      <li><b>N+1 queries:</b> one query for a list, then one per item. Use joins or batched loading.</li>
+      <li><b>Connection pooling:</b> creating a connection per request is expensive; pools bound resource use.</li>
+      <li><b>Migrations:</b> version schema changes; make them backward-compatible and reversible.</li>
+      <li><b>Timeouts and deadlocks:</b> transactions can wait on locks; retry on deadlock with backoff.</li>
+    </ul>
+
+    <div class="note"><b>Do not hold transactions open during network calls.</b> A payment API call
+    inside a transaction keeps locks for the duration and can stall the whole table.</div>
+
+    <h2>Common mistakes</h2>
+    <ul>
+      <li><b>Indexing every column.</b> Write amplification and storage without benefit.</li>
+      <li><b>Assuming a transaction is isolated by default.</b> Check the level.</li>
+      <li><b>Using <code>SELECT *</code> in production code.</b> Schema changes break callers.</li>
+      <li><b>Long-running transactions.</b> They block vacuum/cleanup and increase contention.</li>
+    </ul>
+
+    <div class="takeaways">
+      <h2>Key takeaways</h2>
+      <ul>
+        <li>Indexes trade write cost for read speed; inspect query plans.</li>
+        <li>ACID is a set of guarantees, with isolation levels as a dial.</li>
+        <li>MVCC and WAL are how databases combine concurrency with durability.</li>
+        <li>Keep transactions short and watch for N+1 queries.</li>
+      </ul>
+    </div>
+
+    <p class="terms">Terms: <a href="../glossary.html#acid">ACID</a>,
+    <a href="../glossary.html#write-ahead-log">write-ahead log</a>,
+    <a href="../glossary.html#n-plus-one">N+1 query</a></p>
+
+    <div id="lecture-footer"></div>
+  </article>
+
+  <footer>qwazisigm · programming lecture 13 · <a href="../index.html">home</a></footer>
+</div>
+<script src="../assets/site.js"></script>
+</body>
+</html>

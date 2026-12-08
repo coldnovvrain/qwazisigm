@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lecture 17 · Debugging and Profiling — qwazisigm</title>
+<link rel="icon" href="../assets/cat.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-course="programming" data-n="17">
+<div class="wrap">
+  <div id="site-header"></div>
+  <div id="site-crumbs"></div>
+
+  <article class="lecture">
+    <p class="kicker">Programming · Lecture 17</p>
+    <h1>Debugging and Profiling</h1>
+    <p class="lead">Debugging is the scientific method applied to software: reproduce, observe,
+    hypothesize, experiment. Profiling answers a different question: where is the time actually
+    going?</p>
+
+    <h2>Why it matters</h2>
+    <p>Print statements and intuition are slow and biased. A debugger shows the exact state; a
+    profiler shows the real bottleneck. Both turn guesswork into evidence.</p>
+
+    <h2>Reproduce and minimize</h2>
+    <p>First make the failure reliable. Record the inputs, environment, version, timing and steps.
+    Then shrink the case: remove unrelated code, data and configuration until the smallest example
+    still fails. A minimal reproduction often reveals the bug before you inspect any code.</p>
+    <p>For intermittent bugs, look for shared state, timing, concurrency, cache, retries and external
+    services. Add logging or tracing around the suspected boundary.</p>
+
+    <h2>Using a debugger</h2>
+    <ul>
+      <li><b>Breakpoints</b> stop execution at a line or condition.</li>
+      <li><b>Watch expressions</b> show values as you step.</li>
+      <li><b>Call stack</b> shows how execution reached the current point.</li>
+      <li><b>Step over/into/out</b> control how much code runs before the next stop.</li>
+      <li><b>Core dumps</b> let you inspect a crash after the process is gone.</li>
+    </ul>
+<pre><code>gdb ./app
+(gdb) run
+(gdb) bt              # backtrace
+(gdb) frame 2
+(gdb) print *ptr
+(gdb) info locals</code></pre>
+    <p>Compile with debug symbols (<code>-g</code>) and without aggressive optimization while
+    debugging. Optimized code reorders and inlines, making variables “disappear”.</p>
+
+    <h2>Logging and tracing</h2>
+    <p>Structured logs with request IDs, levels and timestamps are searchable; printf without context
+    is not. Avoid logging secrets and personal data. In distributed systems, propagate a trace ID and
+    record spans so one request can be followed across services.</p>
+
+    <h2>Profiling</h2>
+    <table>
+      <tr><th>Profiler</th><th>Answers</th></tr>
+      <tr><td>CPU sampling</td><td>which functions consume CPU time</td></tr>
+      <tr><td>Instrumentation</td><td>call counts and exact timings, with overhead</td></tr>
+      <tr><td>Memory</td><td>allocations, leaks, fragmentation</td></tr>
+      <tr><td>I/O / syscall</td><td>blocking waits and kernel time</td></tr>
+    </table>
+    <p>Flame graphs show stacks over time: wide frames are hot. Profile realistic workloads, not toy
+    inputs. Optimize the top bottleneck, measure again, then repeat. Do not optimize what you have not
+    measured.</p>
+
+    <div class="note"><b>Benchmarking:</b> warm up the code, run enough iterations, report variance
+    and use the same environment. A single timing is noise, not evidence.</div>
+
+    <h2>Common mistakes</h2>
+    <ul>
+      <li><b>Changing several things at once.</b> You cannot attribute the result.</li>
+      <li><b>Debugging optimized builds.</b> Variables and line mappings lie.</li>
+      <li><b>Profiling a toy input.</b> The real workload has different bottlenecks.</li>
+      <li><b>Ignoring the system.</b> The bottleneck may be disk, network, GC or a noisy neighbor.</li>
+    </ul>
+
+    <div class="takeaways">
+      <h2>Key takeaways</h2>
+      <ul>
+        <li>Reproduce and minimize before forming theories.</li>
+        <li>Debuggers expose state; logs and traces expose flow.</li>
+        <li>Profilers replace intuition with measurements.</li>
+        <li>Optimize one bottleneck at a time and measure the result.</li>
+      </ul>
+    </div>
+
+    <p class="terms">Terms: <a href="../glossary.html#profiler">profiler</a>,
+    <a href="../glossary.html#flame-graph">flame graph</a>,
+    <a href="../glossary.html#distributed-tracing">distributed tracing</a></p>
+
+    <div id="lecture-footer"></div>
+  </article>
+
+  <footer>qwazisigm · programming lecture 17 · <a href="../index.html">home</a></footer>
+</div>
+<script src="../assets/site.js"></script>
+</body>
+</html>

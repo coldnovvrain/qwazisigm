@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lecture 15 · Testing Strategies — qwazisigm</title>
+<link rel="icon" href="../assets/cat.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-course="programming" data-n="15">
+<div class="wrap">
+  <div id="site-header"></div>
+  <div id="site-crumbs"></div>
+
+  <article class="lecture">
+    <p class="kicker">Programming · Lecture 15</p>
+    <h1>Testing Strategies</h1>
+    <p class="lead">Tests are executable expectations. Their job is not to prove correctness — that is
+    impossible — but to catch regressions quickly and make change safe.</p>
+
+    <h2>Why it matters</h2>
+    <p>Without tests, every change is a gamble. With bad tests, every change is a slow gamble: the
+    suite is flaky, slow and ignored. Good tests document behavior, localize failures and run fast
+    enough to use constantly.</p>
+
+    <h2>The test pyramid</h2>
+    <table>
+      <tr><th>Level</th><th>Scope</th><th>Speed</th></tr>
+      <tr><td>Unit</td><td>one function or module, isolated</td><td>milliseconds</td></tr>
+      <tr><td>Integration</td><td>several components, real database or API</td><td>seconds</td></tr>
+      <tr><td>End-to-end</td><td>the whole system through its interface</td><td>minutes, brittle</td></tr>
+    </table>
+    <p>Many unit tests, fewer integration tests, a small number of critical end-to-end tests. The
+    pyramid is a default, not a law; a compiler or a payment flow may need different proportions.</p>
+
+    <h2>Writing a good test</h2>
+    <p>Arrange, act, assert. One behavior per test. A clear failure message. No dependence on execution
+    order or shared mutable state.</p>
+<pre><code>def test_ring_buffer_rejects_when_full():
+    buf = RingBuffer(capacity=2)
+    assert buf.push(1) is True
+    assert buf.push(2) is True
+    assert buf.push(3) is False   # full</code></pre>
+    <p>Use the smallest input that exercises the behavior, plus boundary cases: empty, one element,
+    full, overflow, invalid input. Bugs cluster at boundaries.</p>
+
+    <h3>Test doubles</h3>
+    <p>Stubs return canned values; mocks verify interactions; fakes are lightweight working
+    implementations; spies record calls. Use them to isolate the unit under test, not to test the
+    double. Over-mocking produces tests that pass while the real system is broken.</p>
+
+    <h2>Beyond example-based tests</h2>
+    <ul>
+      <li><b>Property-based testing:</b> state invariants and generate many inputs to break them.</li>
+      <li><b>Fuzzing:</b> feed random or mutated bytes to find crashes and hangs.</li>
+      <li><b>Mutation testing:</b> inject small bugs and check whether tests catch them.</li>
+      <li><b>Snapshot tests:</b> compare output to a stored baseline; useful for UI, risky for unstable output.</li>
+    </ul>
+    <p>Coverage tells you what code ran, not whether behavior was checked. High coverage with weak
+    assertions is a false sense of safety. Mutation testing measures assertion strength more directly.</p>
+
+    <h2>Flaky tests</h2>
+    <p>A flaky test passes and fails without code changes. Common causes: timing, real network calls,
+    shared state, random data, time zones and unordered collections. Fix or delete flaky tests;
+    ignoring them trains the team to ignore failures.</p>
+
+    <div class="note"><b>Test the failure modes:</b> timeouts, partial writes, permission errors,
+    duplicate requests and empty responses. Happy-path tests are necessary but not sufficient.</div>
+
+    <h2>Test-driven development</h2>
+    <p>Red, green, refactor: write a failing test, make it pass with the simplest code, then improve
+    the design while keeping it green. TDD is a design tool as much as a testing tool; it forces you
+    to define behavior before implementation.</p>
+
+    <h2>Common mistakes</h2>
+    <ul>
+      <li><b>Testing implementation details.</b> Tests break on refactors even when behavior is correct.</li>
+      <li><b>Asserting nothing.</b> A test that cannot fail is decoration.</li>
+      <li><b>Slow or order-dependent suites.</b> People stop running them.</li>
+      <li><b>Chasing 100% coverage.</b> Diminishing returns and brittle tests.</li>
+    </ul>
+
+    <div class="takeaways">
+      <h2>Key takeaways</h2>
+      <ul>
+        <li>Tests catch regressions; they do not prove correctness.</li>
+        <li>Use the pyramid and test boundaries, errors and empty inputs.</li>
+        <li>Prefer behavior over implementation; keep tests deterministic.</li>
+        <li>Coverage is a signal, not a goal; mutation testing checks assertions.</li>
+      </ul>
+    </div>
+
+    <p class="terms">Terms: <a href="../glossary.html#flaky-test">flaky test</a>,
+    <a href="../glossary.html#test-double">test double</a>,
+    <a href="../glossary.html#mutation-testing">mutation testing</a></p>
+
+    <div id="lecture-footer"></div>
+  </article>
+
+  <footer>qwazisigm · programming lecture 15 · <a href="../index.html">home</a></footer>
+</div>
+<script src="../assets/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lecture 04 · Pointers, References, and Arrays — qwazisigm</title>
+<link rel="icon" href="../assets/cat.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-course="programming" data-n="4">
+<div class="wrap">
+  <div id="site-header"></div>
+  <div id="site-crumbs"></div>
+
+  <article class="lecture">
+    <p class="kicker">Programming · Lecture 04</p>
+    <h1>Pointers, References, and Arrays</h1>
+    <p class="lead">A pointer is an address with a type. The type tells the compiler how many bytes to
+    read and how to interpret them. Almost every pointer bug is a disagreement about that contract.</p>
+
+    <h2>Why it matters</h2>
+    <p>Pointers enable efficient data structures, polymorphism and zero-copy interfaces. They also
+    bypass bounds checks and lifetime guarantees. Understanding them is the difference between “it
+    compiles” and “it is correct”.</p>
+
+    <h2>Address, dereference, null</h2>
+    <pre><code>int value = 42;
+int *p = &amp;value;     // p holds the address of value
+*p = 43;            // write through the pointer
+
+int *none = NULL;
+if (none != NULL) {
+    printf("%d\n", *none);   // never dereference null
+}</code></pre>
+    <p>Dereferencing <code>NULL</code> or an uninitialized pointer is undefined behavior. In practice
+    it usually crashes, but “usually” is not a correctness guarantee.</p>
+
+    <h2>Arrays and pointer arithmetic</h2>
+    <p>In most expressions, an array name decays to a pointer to its first element. But an array is not
+    a pointer: it has a size, and <code>sizeof</code> reflects that.</p>
+<pre><code>int arr[10];
+int *p = arr;              // same as &amp;arr[0]
+
+sizeof(arr);               // total array size
+sizeof(p);                 // pointer size
+
+p + 1;                     // advances by sizeof(int), not one byte
+arr[3];                    // equivalent to *(arr + 3)</code></pre>
+    <p>Pointer arithmetic is only valid inside an array (or one past the end). Going further is
+    undefined behavior even if the address “looks fine”.</p>
+
+    <h3>Decay and function parameters</h3>
+    <p>When an array is passed to a function, it decays to a pointer; the function cannot know its
+    length unless you pass it separately. This is why APIs take a pointer and a count, or a pointer to
+    a struct that includes the length. Modern languages use slices or spans to carry both.</p>
+
+    <h2>Const and references</h2>
+    <p><code>const int *p</code> means “I cannot modify the value through this pointer”.
+    <code>int *const p</code> means “the pointer itself cannot change”. The placement matters.
+    <code>const</code> is documentation the compiler can enforce, not a runtime guarantee.</p>
+    <p>C++ references are aliases that cannot be null or reseated. Rust references carry lifetime and
+    mutability rules enforced at compile time. These are different tools for the same underlying
+    concept: access to memory without copying.</p>
+
+    <h2>Bounds and safety</h2>
+    <p>C does not check array bounds. Reading <code>arr[10]</code> on a ten-element array is undefined
+    behavior; it may return garbage, crash or be exploited. Bounds-checked containers and
+    <code>std::span</code>/slices reduce the risk. In security-sensitive code, assume every external
+    length is hostile until validated.</p>
+
+    <div class="note"><b>One past the end:</b> <code>arr + n</code> is legal to form and compare, but
+    not to dereference. Iterators and loops rely on this rule.</div>
+
+    <h2>Common mistakes</h2>
+    <ul>
+      <li><b>Off-by-one loops.</b> <code>i &lt;= n</code> instead of <code>i &lt; n</code>.</li>
+      <li><b>Freeing a pointer, then using it.</b> The address is stale.</li>
+      <li><b>Losing the original pointer.</b> Incrementing a pointer without keeping the base makes freeing impossible.</li>
+      <li><b>Wrong pointer type.</b> Reading a <code>double</code> through an <code>int*</code> violates aliasing and alignment rules.</li>
+    </ul>
+
+    <div class="takeaways">
+      <h2>Key takeaways</h2>
+      <ul>
+        <li>A pointer is an address plus a type contract.</li>
+        <li>Arrays decay to pointers in most expressions, losing their length.</li>
+        <li>Pointer arithmetic is only valid within an array object.</li>
+        <li>Lifetime and bounds are the two questions to ask about every pointer.</li>
+      </ul>
+    </div>
+
+    <p class="terms">Terms: <a href="../glossary.html#dangling-pointer">dangling pointer</a>,
+    <a href="../glossary.html#buffer-overflow">buffer overflow</a>,
+    <a href="../glossary.html#undefined-behavior">undefined behavior</a></p>
+
+    <div id="lecture-footer"></div>
+  </article>
+
+  <footer>qwazisigm · programming lecture 04 · <a href="../index.html">home</a></footer>
+</div>
+<script src="../assets/site.js"></script>
+</body>
+</html>

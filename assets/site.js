@@ -1,4 +1,4 @@
-﻿// qwazisigm â€” shared navigation, lecture catalog and reading progress.
+// qwazisigm — shared navigation, lecture catalog and reading progress.
 // Everything stays in the browser. No servers, no analytics, no external requests.
 (function () {
   const READ_KEY = 'qwazisigm.read.v2';
@@ -195,10 +195,10 @@
     if (!data || !n) return;
 
     const prev = n > 1
-      ? '<a class="prev" href="' + pad(n - 1) + '-' + data.lectures[n - 2] + '.html">â† ' + pad(n - 1) + '. ' + data.titles[n - 2] + '</a>'
+      ? '<a class="prev" href="' + pad(n - 1) + '-' + data.lectures[n - 2] + '.html">← ' + pad(n - 1) + '. ' + data.titles[n - 2] + '</a>'
       : '<span class="prev">You are at the beginning.</span>';
     const next = n < data.lectures.length
-      ? '<a class="next" href="' + pad(n + 1) + '-' + data.lectures[n] + '.html">' + pad(n + 1) + '. ' + data.titles[n] + ' â†’</a>'
+      ? '<a class="next" href="' + pad(n + 1) + '-' + data.lectures[n] + '.html">' + pad(n + 1) + '. ' + data.titles[n] + ' →</a>'
       : '<span class="next">That is the last lecture. Onward to practice.</span>';
 
     host.innerHTML =
@@ -213,7 +213,7 @@
 
     function refresh() {
       const done = isRead(course, n);
-      button.textContent = done ? 'Read âœ“' : 'Mark as read';
+      button.textContent = done ? 'Read ✓' : 'Mark as read';
       button.classList.toggle('done', done);
       state.textContent = done ? 'Saved in this browser.' : 'Optional. Your progress stays on this device.';
     }
@@ -328,7 +328,7 @@
     close.className = 'bubble-close';
     close.type = 'button';
     close.setAttribute('aria-label', 'Hide this comment');
-    close.textContent = 'Ã—';
+    close.textContent = '×';
     bubble.appendChild(close);
     close.addEventListener('click', (event) => {
       event.stopPropagation();

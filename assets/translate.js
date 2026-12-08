@@ -1,4 +1,4 @@
-﻿// Click any English word in a lecture or glossary entry to see a Russian translation.
+﻿// Click any English word or phrase in a lecture or glossary entry to see a Russian translation.
 // The dictionary is bundled locally and loaded only on the first click.
 (function () {
   const script = document.currentScript || document.querySelector('script[src*="translate.js"]');
@@ -13,10 +13,13 @@
   pop.innerHTML =
     '<div class="en"></div>' +
     '<div class="ru"></div>' +
-    '<div class="hint">Ð½Ð°Ð¶Ð¼Ð¸ Ð² Ð´Ñ€ÑƒÐ³Ð¾Ð¼ Ð¼ÐµÑÑ‚Ðµ, Ñ‡Ñ‚Ð¾Ð±Ñ‹ Ð·Ð°ÐºÑ€Ñ‹Ñ‚ÑŒ</div>';
+    '<div class="hint">нажми в другом месте, чтобы закрыть</div>';
 
-  if (document.body) document.body.appendChild(pop);
-  else document.addEventListener('DOMContentLoaded', () => document.body.appendChild(pop));
+  function appendPop() {
+    document.body.appendChild(pop);
+  }
+  if (document.body) appendPop();
+  else document.addEventListener('DOMContentLoaded', appendPop);
 
   const enEl = pop.querySelector('.en');
   const ruEl = pop.querySelector('.ru');
@@ -33,7 +36,7 @@
     }
     dictLoading = true;
     const s = document.createElement('script');
-    s.src = base + 'dictionary.js?v=2';
+    s.src = base + 'dictionary.js?v=3';
     s.onload = () => {
       dictLoading = false;
       done();
@@ -45,7 +48,7 @@
     };
     s.onerror = () => {
       dictLoading = false;
-      ruEl.textContent = 'ÐÐµ ÑƒÐ´Ð°Ð»Ð¾ÑÑŒ Ð·Ð°Ð³Ñ€ÑƒÐ·Ð¸Ñ‚ÑŒ ÑÐ»Ð¾Ð²Ð°Ñ€ÑŒ.';
+      ruEl.textContent = 'Не удалось загрузить словарь.';
     };
     document.head.appendChild(s);
   }
@@ -92,9 +95,9 @@
     return null;
   }
 
-  function translate(word) {
-    const w = word.toLowerCase().replace(/[â€™]/g, "'");
-    if (/^\d+$/.test(w)) return 'Ñ‡Ð¸ÑÐ»Ð¾';
+  function translateWord(word) {
+    const w = word.toLowerCase().replace(/[’]/g, "'");
+    if (/^\d+$/.test(w)) return 'число';
 
     const exact = lookup(w);
     if (exact) return exact;
@@ -109,6 +112,35 @@
     }
 
     return null;
+  }
+
+  function isBoundary(text, index, length) {
+    const before = index > 0 ? text[index - 1] : '';
+    const after = index + length < text.length ? text[index + length] : '';
+    const wordChar = /[A-Za-z0-9]/;
+    return (!before || !wordChar.test(before)) && (!after || !wordChar.test(after));
+  }
+
+  function phraseAt(node, offset) {
+    const phrases = window.QWZ_PHRASES || {};
+    const text = node.textContent;
+    const lower = text.toLowerCase();
+    let best = null;
+
+    for (const [phrase, ru] of Object.entries(phrases)) {
+      let index = lower.indexOf(phrase);
+      while (index !== -1) {
+        const end = index + phrase.length;
+        if (offset >= index && offset <= end && isBoundary(text, index, phrase.length)) {
+          if (!best || phrase.length > best.phrase.length) {
+            best = { phrase, text: text.slice(index, end), ru };
+          }
+        }
+        index = lower.indexOf(phrase, index + 1);
+      }
+    }
+
+    return best;
   }
 
   function makeRange(node, start, length) {
@@ -138,14 +170,19 @@
 
     if (!node || node.nodeType !== 3) return null;
     const text = node.textContent;
-    const re = /[A-Za-z0-9]+(?:['â€™\-][A-Za-z0-9]+)*/g;
+    const re = /[A-Za-z0-9]+(?:['’\-][A-Za-z0-9]+)*/g;
     let match;
 
     while ((match = re.exec(text))) {
       const start = match.index;
       const end = start + match[0].length;
       if (offset >= start && offset <= end) {
-        return { word: match[0], range: makeRange(node, start, match[0].length) };
+        return {
+          word: match[0],
+          node,
+          offset,
+          range: makeRange(node, start, match[0].length)
+        };
       }
     }
     return null;
@@ -174,12 +211,18 @@
 
   function show(hit) {
     enEl.textContent = hit.word;
-    ruEl.textContent = 'Ð·Ð°Ð³Ñ€ÑƒÐ·ÐºÐ°â€¦';
+    ruEl.textContent = 'загрузка…';
     position(hit.range);
 
     loadDictionary(() => {
-      const t = translate(hit.word);
-      ruEl.textContent = t || 'Ð¿ÐµÑ€ÐµÐ²Ð¾Ð´ Ð½Ðµ Ð½Ð°Ð¹Ð´ÐµÐ½';
+      const phrase = phraseAt(hit.node, hit.offset);
+      if (phrase) {
+        enEl.textContent = phrase.text;
+        ruEl.textContent = phrase.ru;
+      } else {
+        enEl.textContent = hit.word;
+        ruEl.textContent = translateWord(hit.word) || 'перевод не найден';
+      }
       position(hit.range);
     });
   }
@@ -220,4 +263,3 @@
   window.addEventListener('scroll', hide, { passive: true });
   window.addEventListener('resize', hide);
 })();
-

@@ -392,7 +392,7 @@
   function loadTranslate() {
     if (document.querySelector('script[src*="translate.js"]')) return;
     const script = document.createElement('script');
-    script.src = prefix() + 'assets/translate.js?v=2';
+    script.src = prefix() + 'assets/translate.js?v=3';
     document.body.appendChild(script);
   }
 

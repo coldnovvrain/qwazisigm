@@ -42,7 +42,9 @@
       <li><b>Unsupervised learning.</b> There are no labels. The model looks for structure:
       clusters, anomalies, low-dimensional representations.</li>
       <li><b>Self-supervised learning.</b> Labels are created from the data itself. A language model
-      hides the next token and learns to predict it. This is how most large models are pretrained.</li>
+      learns to predict the next token from the preceding context. Masked models such as BERT instead
+      hide selected tokens and learn to reconstruct them. This is how most large models are
+      pretrained.</li>
       <li><b>Reinforcement learning.</b> An agent acts in an environment and learns from rewards.
       It is powerful when correct behavior is easier to score than to demonstrate.</li>
     </ul>
